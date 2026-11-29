@@ -13,7 +13,7 @@ Alle Texte kannst du so übernehmen oder anpassen. Die Zeichenbegrenzungen der S
 
 ## Name und Kurztexte
 
-- **App-Name (Apple und Google, max. 30):** Felltagebuch – Hundetagebuch
+- **App-Name (Apple und Google, max. 30):** Felltagebuch
 - **Untertitel (Apple, max. 30):** Symptome, Gewicht & Termine
 - **Kurzbeschreibung (Google, max. 80):** Symptome, Gewicht und Termine deines Hundes antippen und den Verlauf sehen.
 - **Schlüsselwörter (Apple, max. 100, mit Komma, ohne Leerzeichen):**

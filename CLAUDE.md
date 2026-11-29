@@ -2,7 +2,7 @@
 
 ## 1. Worum es geht
 
-Felltagebuch ("dein Hundetagebuch", früherer Arbeitsname: Felltracker) ist eine Tagebuch-App für Hunde, vom Prinzip ähnlich wie die Perioden-App Flo: Man tippt pro Tag an, was war, und sieht den Verlauf. Später soll die App auch für Katzen oder andere Tiere erweiterbar sein. Ziel: Apple App Store und Google Play. Die App bringt kein Geld ein, laufende Kosten sollen möglichst bei null liegen.
+Felltagebuch (früherer Arbeitsname: Felltracker) ist eine Tagebuch-App für Hunde, vom Prinzip ähnlich wie die Perioden-App Flo: Man tippt pro Tag an, was war, und sieht den Verlauf. Später soll die App auch für Katzen oder andere Tiere erweiterbar sein. Ziel: Apple App Store und Google Play. Die App bringt kein Geld ein, laufende Kosten sollen möglichst bei null liegen.
 
 Vorlage ist `prototyp.dc.html` in diesem Repository. Es ist der klickbare Prototyp: Im Markup stehen Aufbau, Texte, Farben und Abstände, im Skript unten das Verhalten. Die Datei läuft nicht eigenständig, sie ist nur zum Lesen da. Beispieldaten (Bella, Milo, Kim, Alex), das feste Datum 27.11.2026 und alle "Vorschau:"-Meldungen gehören **nicht** in die echte App.
 
@@ -31,6 +31,7 @@ Wo diese Anleitung vom Prototyp abweicht, gilt die Anleitung.
 ## 4. Design
 
 - Sprache: Deutsch. Grünes Design, **kein Rot**.
+- Name überall nur "Felltagebuch", ohne Zusatz. **Nicht** "Hundetagebuch" nennen, weil später Katzen und Pferde dazukommen sollen. Ein Slogan kommt später.
 - Farben: Hintergrund `#F0F6EF`, Schrift `#1C2E22`, gedämpfte Schrift `#4F6356`, Hauptfarbe `#2F6B45`, helle Fläche `#DAEBDC`, Rahmen `#B5CCB9`, Karten weiß.
 - Kategorienfarben: Ereignisse `#1F5C99`, Haut/Ohren `#B26B00`, Verdauung `#6A4590`, Gelenke `#B03A7A`.
 - Schrift: Nunito (500, 700, 800). Runde Karten und Knöpfe.
