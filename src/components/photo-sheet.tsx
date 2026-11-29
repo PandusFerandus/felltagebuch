@@ -8,12 +8,13 @@ type Props = {
   hasPhoto: boolean;
   onCamera(): void;
   onLibrary(): void;
+  onEdit(): void;
   onRemove(): void;
   onClose(): void;
 };
 
 /** Auswahl beim Tippen auf das Profilbild. */
-export function PhotoSheet({ visible, hasPhoto, onCamera, onLibrary, onRemove, onClose }: Props) {
+export function PhotoSheet({ visible, hasPhoto, onCamera, onLibrary, onEdit, onRemove, onClose }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -24,6 +25,7 @@ export function PhotoSheet({ visible, hasPhoto, onCamera, onLibrary, onRemove, o
         </Text>
         <Option label="Foto aufnehmen" onPress={onCamera} />
         <Option label="Aus Mediathek wählen" onPress={onLibrary} />
+        {hasPhoto && <Option label="Ausschnitt ändern" onPress={onEdit} />}
         {hasPhoto && <Option label="Foto entfernen" onPress={onRemove} />}
         <Option label="Abbrechen" onPress={onClose} muted />
       </View>

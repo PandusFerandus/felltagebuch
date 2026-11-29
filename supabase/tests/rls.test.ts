@@ -37,6 +37,7 @@ d('Zugriffsregeln', () => {
     await db.connect();
     await db.query(sql('tests/auth-mock.sql'));
     await db.query(sql('migrations/20261128000000_etappe2.sql'));
+    await db.query(sql('migrations/20261129000000_hundeprofil.sql'));
   });
 
   afterAll(async () => {
@@ -155,6 +156,29 @@ d('Zugriffsregeln', () => {
     expect(await as(B, `delete from public.dogs where id = $1 returning id`, [DOG])).toEqual([]);
     expect(await as(B, `delete from public.dog_members where user_id = $1 returning user_id`, [B])).toEqual([]);
     expect((await as(A, 'select owner_id from public.dogs'))[0].owner_id).toBe(A);
+  });
+
+  it('weitere Profilangaben (details) werden gespeichert und nur Beteiligten gezeigt', async () => {
+    const details = { chipNumber: '276098100000001', keepers: [{ name: 'Anna', birthday: '', residence: 'Köln', phone: '0221' }] };
+    const saveDetails = (user: string, d: unknown, updatedAt: string) =>
+      as(user, `select * from public.upsert_dog($1, 'Bella', null, '', '', '', '', '', '', '', '', $2::jsonb, '', null, $3)`, [
+        DOG, JSON.stringify(d), updatedAt,
+      ]);
+    await saveDetails(A, details, '2026-11-01T10:00:00Z');
+    expect((await as(A, 'select details from public.dogs'))[0].details).toEqual(details);
+    // Andere sehen nichts und können nichts ändern
+    expect(await as(B, 'select details from public.dogs')).toEqual([]);
+    await expect(saveDetails(B, { chipNumber: 'x' }, '2026-11-02T10:00:00Z')).rejects.toThrow();
+    // Mitverwaltende sehen und ändern die Angaben
+    await share();
+    expect((await as(B, 'select details from public.dogs'))[0].details).toEqual(details);
+    await saveDetails(B, { ...details, chipNumber: '2' }, '2026-11-03T10:00:00Z');
+    expect((await as(A, 'select details from public.dogs'))[0].details.chipNumber).toBe('2');
+    // Die alte Fassung (ältere App-Versionen) lässt details unverändert
+    await as(A, `select * from public.upsert_dog($1, 'Bella', null, 'Pudel', '', '', '', '', '', '', '', '', null, '2026-11-04T00:00:00Z')`, [DOG]);
+    expect((await as(A, 'select breed, details from public.dogs'))[0]).toEqual({ breed: 'Pudel', details: { ...details, chipNumber: '2' } });
+    // Nur JSON-Objekte erlaubt
+    await expect(saveDetails(A, ['kaputt'], '2026-11-05T10:00:00Z')).rejects.toThrow();
   });
 
   it('die Besitzerperson entfernt Personen, danach ist der Zugriff weg', async () => {

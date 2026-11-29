@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { formatGermanDate, parseBirthday } from '../dates';
-import { squareCrop } from '../photo-logic';
+import { clampView, cropFromView, initialView, MAX_ZOOM, squareCrop, zoomView } from '../photo-logic';
 
 const today = '2026-11-27';
 
@@ -33,5 +33,39 @@ describe('Profilbild', () => {
 
   it('vergrößert kleine Bilder nicht', () => {
     expect(squareCrop(300, 400).size).toBe(300);
+  });
+});
+
+describe('Ausschnitt wählen', () => {
+  const W = 4000;
+  const H = 3000;
+  const F = 300;
+
+  it('startet mittig und zeigt das mittlere Quadrat', () => {
+    const v = initialView(W, H, F);
+    expect(v.scale).toBeCloseTo(0.1);
+    expect(cropFromView(v, W, H, F)).toEqual({ originX: 500, originY: 0, width: 3000, height: 3000 });
+  });
+
+  it('lässt keine leeren Ränder zu', () => {
+    const v = initialView(W, H, F);
+    expect(clampView({ ...v, x: 50, y: 50 }, W, H, F)).toEqual({ scale: v.scale, x: 0, y: 0 });
+    const right = clampView({ ...v, x: -10000 }, W, H, F);
+    expect(cropFromView(right, W, H, F)).toEqual({ originX: 1000, originY: 0, width: 3000, height: 3000 });
+  });
+
+  it('zoomt um die Mitte und begrenzt den Zoom', () => {
+    const v = zoomView(initialView(W, H, F), 2, W, H, F);
+    expect(cropFromView(v, W, H, F)).toEqual({ originX: 1250, originY: 750, width: 1500, height: 1500 });
+    const max = zoomView(v, 100, W, H, F);
+    expect(max.scale).toBeCloseTo(0.1 * MAX_ZOOM);
+    expect(zoomView(v, 0.01, W, H, F).scale).toBeCloseTo(0.1);
+  });
+
+  it('bleibt bei einem schon quadratischen Bild im Bild', () => {
+    const v = zoomView(initialView(512, 512, F), 1.5, 512, 512, F);
+    const c = cropFromView({ ...v, x: -1000, y: -1000 }, 512, 512, F);
+    expect(c.originX + c.width).toBeLessThanOrEqual(512);
+    expect(c.originY + c.height).toBeLessThanOrEqual(512);
   });
 });

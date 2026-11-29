@@ -86,3 +86,14 @@ Hinweis: E-Mails, die über Brevo im Namen einer Gmail-/Googlemail-Adresse versc
 
 - **Pausiert:** Ohne Nutzung pausiert Supabase das kostenlose Projekt nach etwa einer Woche. Dann im Dashboard das Projekt öffnen und **Restore/Resume** klicken. Die App funktioniert in der Zeit weiter, gleicht aber nicht ab.
 - **Keine automatischen Sicherungen** im kostenlosen Tarif.
+
+## Teil F – Update: erweitertes Hundeprofil (einmalig)
+
+Für Chip-Nummer, Fütterung, Krankheiten und Halter*innen braucht die Datenbank eine neue Spalte. **Mach das, bevor du die neue App-Version benutzt** – sonst kann die App das Profil nicht auf den Server übertragen.
+
+1. Öffne auf GitHub die Datei `supabase/migrations/20261129000000_hundeprofil.sql` und klicke auf das Kopier-Symbol („Copy raw file“).
+2. Supabase → links **SQL Editor** → **New query** → einfügen → **Run**.
+3. Es sollte „Success. No rows returned“ erscheinen.
+
+Ältere App-Versionen (z. B. eine schon installierte Testversion) funktionieren danach weiter.
+

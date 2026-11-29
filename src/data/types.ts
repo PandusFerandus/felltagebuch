@@ -1,5 +1,7 @@
 // Datenmodell der App (siehe CLAUDE.md, Abschnitt 6).
 
+import type { DogDetails } from './dog-details';
+
 /** Lokales Datum im Format JJJJ-MM-TT, ohne Uhrzeit und Zeitzone. */
 export type DateKey = string;
 
@@ -25,6 +27,8 @@ export type Dog = {
   foodAmount: string;
   vet: Vet;
   info: string;
+  /** Fütterung, Medikamenten-Details, Krankheiten, Chip, Halter*innen */
+  details: DogDetails;
   /** Profilbild als Daten-URI oder Datei-Adresse, leer wenn keins */
   photo: string;
   createdAt: string;

@@ -8,7 +8,7 @@ function check<T>(res: { data: T | null; error: { message: string; code?: string
 }
 
 const DOG_COLUMNS =
-  'id, owner_id, species, name, birthday, breed, medication, food_type, food_amount, vet_practice, vet_address, vet_phone, info, photo, created_at, updated_at, server_updated_at';
+  'id, owner_id, species, name, birthday, breed, medication, food_type, food_amount, vet_practice, vet_address, vet_phone, info, details, photo, created_at, updated_at, server_updated_at';
 
 export const supabaseRemote: RemoteApi = {
   async listDogs() {
@@ -29,6 +29,7 @@ export const supabaseRemote: RemoteApi = {
         p_vet_address: d.vet_address,
         p_vet_phone: d.vet_phone,
         p_info: d.info,
+        p_details: d.details ?? {},
         p_photo: d.photo,
         p_created_at: d.created_at,
         p_updated_at: d.updated_at,

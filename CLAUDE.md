@@ -74,7 +74,9 @@ Je Monat eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungs
 
 ### Hundeprofil
 - Profilbild über einen runden Foto-Knopf mit Auswahl "Foto aufnehmen", "Aus Mediathek wählen", "Foto entfernen", "Abbrechen". Kein Datei-Auswahlfeld sichtbar.
-- Felder: Hundename, Geburtstag (Alter wird berechnet), Rasse, Medikamente, Futterart, Futtermenge, Haustierarzt (Praxis, Adresse, Telefon), Wichtige weitere Infos.
+- Felder: Hundename, Geburtstag (Alter wird berechnet), Rasse, Chip-Nummer; Fütterung: "Welches Futter?", "Futtermenge pro Tag", Anzahl Portionen, eine Uhrzeit je Portion oder "Uhrzeit egal"; Gesundheit: Medikamente mit Dosierung und Häufigkeit (drei Felder) oder "Nimmt keine Medikamente"/"Nicht bekannt", bekannte Krankheiten & Allergien oder "Keine Krankheiten"/"Nicht bekannt"; Haustierarzt (Praxis, Adresse, Telefon); bis zu zwei Halter*innen (Name, Geburtsdatum, Wohnhaft in, Telefon), gegendert mit Sternchen; Wichtige weitere Infos.
+- Diese weiteren Angaben liegen im Hund unter `details` (siehe `src/data/dog-details.ts`), auf dem Server in der Spalte `dogs.details`.
+- Profilbild: nach dem Aufnehmen/Auswählen und über "Ausschnitt ändern" eigenes Zuschneide-Fenster (verschieben, zoomen), funktioniert auch im Web.
 - "Als PDF teilen": Vorschau, dann ein Knopf "PDF teilen", der das Teilen-Menü des Handys öffnet (dort WhatsApp oder E-Mail wählen). Im Web: Drucken bzw. als PDF speichern.
 
 ### Einstellungen
@@ -85,6 +87,9 @@ Hund wechseln (Kennzeichnung "dein Hund" / "mit dir geteilt"), neuen Hund hinzuf
 
 ### Gemeinsam verwalten
 Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen" und "Später". Mit Konto: Personen sehen, per E-Mail einladen, entfernen. Nur die Besitzerperson lädt ein und entfernt.
+
+### Passwortfelder
+Jedes Passwortfeld hat einen Augen-Knopf zum Anzeigen/Verbergen.
 
 ### Mein Konto
 Ohne Konto: Hinweis, dass die Daten nur auf dem Handy liegen, "Konto erstellen" und "Alle Daten löschen" mit Rückfrage. Mit Konto: Name, E-Mail, "Abmelden", "Konto löschen" mit Rückfrage.

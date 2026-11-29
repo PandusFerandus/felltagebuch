@@ -34,6 +34,18 @@ describe('Speicher-Schicht', () => {
     expect(await store.listCustomItems()).toEqual([]);
   });
 
+  it('ergänzt bei vorhandenen älteren Hunden die neuen Profilangaben', async () => {
+    const old = { id: 'alt', species: 'dog', name: 'Panda', birthday: '', breed: '', medication: '', foodType: '', foodAmount: '',
+      vet: { practice: '', address: '', phone: '' }, info: '', photo: '', createdAt: '', updatedAt: '' };
+    kv.data.set('felltracker:v1:dogs', JSON.stringify([old]));
+    const [dog] = await store.listDogs();
+    expect(dog.details.keepers).toEqual([]);
+    expect(dog.details.feedingPortions).toBeNull();
+    const updated = await store.updateDog('alt', { details: { ...dog.details, chipNumber: '123' } });
+    expect(updated.details.chipNumber).toBe('123');
+    expect((await store.listDogs())[0].details.chipNumber).toBe('123');
+  });
+
   it('legt einen Hund mit Namen an', async () => {
     const dog = await store.createDog({ name: '  Bella ' });
     expect(dog.name).toBe('Bella');
