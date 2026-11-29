@@ -102,6 +102,11 @@ export default function LoginScreen() {
                   setMsg(null);
                 }}
               />
+              {registering && (
+                <Pressable accessibilityRole="link" onPress={() => router.push('/datenschutz')} style={styles.link}>
+                  <Text style={styles.linkText}>Wie wir deine Daten schützen</Text>
+                </Pressable>
+              )}
               {!registering && (
                 <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/passwort-vergessen', params: { email } })} style={styles.link}>
                   <Text style={styles.linkText}>Passwort vergessen?</Text>

@@ -1,0 +1,143 @@
+{
+  "_hinweis": "Hier stehen Impressum, Datenschutzerklärung und die Seite zum Löschen des Kontos. Deine Angaben trägst du nur unter 'anbieter' ein. Text in eckigen Klammern [ ... ] ist ein Platzhalter. 'zusatz' ist für eine c/o-Angabe (z. B. 'c/o Impressumservice XY'); sonst leer lassen.",
+  "anbieter": {
+    "name": "[Vorname Nachname]",
+    "zusatz": "",
+    "strasse": "[Straße Hausnummer]",
+    "ort": "[PLZ Ort]",
+    "email": "felltagebuch@gmail.com"
+  },
+  "stand": "November 2026",
+  "seiten": {
+    "impressum": {
+      "titel": "Impressum",
+      "abschnitte": [
+        { "titel": "Angaben gemäß § 5 DDG", "absaetze": ["{anbieter}"] },
+        { "titel": "Kontakt", "absaetze": ["E-Mail: {email}"] },
+        {
+          "titel": "Über Felltagebuch",
+          "absaetze": ["Felltagebuch ist ein kostenloses, privates Projekt ohne Werbung und ohne Gewinnabsicht."]
+        },
+        {
+          "titel": "Kein Ersatz für den Tierarzt",
+          "absaetze": [
+            "Felltagebuch hilft dir, Beobachtungen zu deinem Hund festzuhalten. Die App stellt keine Diagnosen, bewertet keine Symptome und ersetzt keinen Tierarzt.",
+            "Wenn es deinem Hund nicht gut geht, wende dich an eine Tierarztpraxis, im Notfall an den tierärztlichen Notdienst."
+          ]
+        }
+      ]
+    },
+    "datenschutz": {
+      "titel": "Datenschutzerklärung",
+      "abschnitte": [
+        {
+          "titel": "Das Wichtigste in Kürze",
+          "absaetze": [
+            "Felltagebuch ist ein kostenloses, privates Projekt. Es gibt keine Werbung, kein Tracking, keine Analyse-Dienste und keinen Verkauf von Daten.",
+            "Ohne Konto bleiben alle deine Daten auf deinem Gerät. Nur wenn du ein Konto erstellst, werden Daten auf einem Server in Frankfurt am Main gespeichert."
+          ]
+        },
+        { "titel": "Wer ist verantwortlich?", "absaetze": ["{anbieter}", "E-Mail: {email}"] },
+        {
+          "titel": "Nutzung ohne Konto",
+          "absaetze": [
+            "Deine Hunde, Profilbilder, Tageseinträge und eigenen Punkte werden nur auf deinem Gerät gespeichert (in der Web-Version im Speicher deines Browsers). Sie werden weder an uns noch an andere übertragen.",
+            "Du kannst sie jederzeit unter „Einstellungen → Mein Konto → Alle Daten löschen“ löschen oder indem du die App entfernst."
+          ]
+        },
+        {
+          "titel": "Nutzung mit Konto",
+          "absaetze": [
+            "Wenn du ein Konto erstellst, speichern wir: deinen Namen, deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Prüfwert, nicht lesbar), die Angaben zu deinen Hunden samt Profilbild, deine Tageseinträge, deine eigenen Punkte sowie Einladungen und wer welchen Hund mitverwaltet.",
+            "Zweck: dir ein Konto bereitzustellen, deine Daten zwischen deinen Geräten abzugleichen und das gemeinsame Verwalten eines Hundes zu ermöglichen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung der App, die du angefordert hast).",
+            "Personen, mit denen du einen Hund gemeinsam verwaltest, sehen deinen Namen, deine E-Mail-Adresse und alle Daten zu diesem Hund. Lädst du jemanden ein, speichern wir dessen E-Mail-Adresse, damit die Einladung zugeordnet werden kann.",
+            "Die Daten bleiben gespeichert, bis du dein Konto löschst."
+          ]
+        },
+        {
+          "titel": "Server: Supabase",
+          "absaetze": [
+            "Für Konten nutzen wir Supabase (Supabase Pte. Ltd., Singapur). Die Datenbank steht in Frankfurt am Main (EU). Supabase verarbeitet die Daten in unserem Auftrag; dafür besteht ein Vertrag zur Auftragsverarbeitung. Soweit Supabase für Betrieb oder Support Zugriff aus Ländern außerhalb der EU hat, ist dies durch die EU-Standardvertragsklauseln abgesichert.",
+            "Beim Verbinden mit dem Server fallen technisch notwendige Zugriffsdaten an (z. B. IP-Adresse und Zeitpunkt). Sie dienen dem sicheren Betrieb und werden nach kurzer Zeit gelöscht. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO)."
+          ]
+        },
+        {
+          "titel": "E-Mails: Brevo",
+          "absaetze": [
+            "Bestätigungscodes und Codes zum Zurücksetzen des Passworts verschicken wir über Brevo (Sendinblue SAS, Paris, Frankreich). Dafür wird deine E-Mail-Adresse an Brevo übermittelt. Brevo verarbeitet sie in unserem Auftrag. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.",
+            "Wir verschicken keine Newsletter oder Werbung."
+          ]
+        },
+        {
+          "titel": "Fotos und Kamera",
+          "absaetze": [
+            "Die App greift nur auf Kamera oder Fotos zu, wenn du selbst ein Profilbild für deinen Hund auswählst. Das Bild wird verkleinert und mit dem Hundeprofil gespeichert (auf deinem Gerät bzw. in deinem Konto). Andere Fotos werden nicht gelesen."
+          ]
+        },
+        {
+          "titel": "PDF teilen",
+          "absaetze": [
+            "Monatsübersicht und Hundeprofil werden als PDF auf deinem Gerät erstellt. Wenn du sie teilst, z. B. per WhatsApp oder E-Mail, gelten die Datenschutzbestimmungen des Dienstes, den du dafür wählst."
+          ]
+        },
+        {
+          "titel": "Web-Version und diese Seite",
+          "absaetze": [
+            "Die Web-Version und diese Seite liegen bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technische Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer funktionierenden Seite (Art. 6 Abs. 1 lit. f DSGVO)."
+          ]
+        },
+        {
+          "titel": "App Store und Google Play",
+          "absaetze": [
+            "Wenn du die App herunterlädst, verarbeiten Apple bzw. Google dabei Daten nach ihren eigenen Datenschutzbestimmungen. Wir erhalten von dort höchstens zusammengefasste Statistiken, aus denen wir keine einzelnen Personen erkennen können."
+          ]
+        },
+        {
+          "titel": "Konto löschen",
+          "absaetze": [
+            "Du kannst dein Konto jederzeit in der App löschen: „Einstellungen → Mein Konto → Konto löschen“. Dein Konto und deine Daten werden dann auch auf dem Server gelöscht. Hunde, die du mit anderen teilst, gehen an die Person über, die am längsten mitverwaltet.",
+            "Ohne Zugang zur App kannst du die Löschung auch per E-Mail an {email} verlangen."
+          ]
+        },
+        {
+          "titel": "Deine Rechte",
+          "absaetze": [
+            "Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung deiner Daten, auf Datenübertragbarkeit und auf Widerspruch gegen die Verarbeitung (Art. 15 bis 21 DSGVO). Schreib uns dafür einfach an {email}.",
+            "Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der deines Bundeslandes."
+          ]
+        },
+        { "titel": "Stand", "absaetze": ["{stand}"] }
+      ]
+    },
+    "konto-loeschen": {
+      "titel": "Konto und Daten löschen",
+      "abschnitte": [
+        {
+          "titel": "In der App",
+          "absaetze": [
+            "Öffne Felltagebuch und tippe auf „Einstellungen → Mein Konto → Konto löschen“. Bestätige mit „Ja, Konto endgültig löschen“."
+          ]
+        },
+        {
+          "titel": "Was gelöscht wird",
+          "absaetze": [
+            "Dein Konto mit Name, E-Mail-Adresse und Passwort, deine Hunde mit allen Tageseinträgen und Profilbildern, deine eigenen Punkte und deine Einladungen. Die Löschung erfolgt sofort und endgültig.",
+            "Hunde, die du mit anderen gemeinsam verwaltest, werden nicht gelöscht: Sie gehen mit ihren Einträgen an die Person über, die am längsten mitverwaltet."
+          ]
+        },
+        {
+          "titel": "Ohne App",
+          "absaetze": [
+            "Schreib eine E-Mail an {email} mit dem Betreff „Konto löschen“, und zwar von der E-Mail-Adresse, mit der du dein Konto erstellt hast. Wir löschen dein Konto dann innerhalb von 14 Tagen und bestätigen dir das."
+          ]
+        },
+        {
+          "titel": "Ohne Konto",
+          "absaetze": [
+            "Nutzt du die App ohne Konto, liegen deine Daten nur auf deinem Gerät. Du löschst sie unter „Einstellungen → Mein Konto → Alle Daten löschen“ oder indem du die App entfernst."
+          ]
+        }
+      ]
+    }
+  }
+}

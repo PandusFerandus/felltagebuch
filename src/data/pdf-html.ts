@@ -31,6 +31,9 @@ export function periodLabel(month: MonthKey, today: DateKey): string {
   return `${shortDate(`${month}-01`)}–${shortDate(end)}${end.slice(0, 4)}`;
 }
 
+/** Hinweis unter der Monatsübersicht. */
+export const NO_VET_NOTE = 'Eigene Aufzeichnungen aus der App Felltagebuch – keine Diagnose, kein Ersatz für eine tierärztliche Untersuchung.';
+
 const BASE_CSS = `
   @page { size: A4; margin: 16mm 14mm; }
   * { box-sizing: border-box; }
@@ -67,6 +70,7 @@ export function monthReportHtml(opts: { dog: Dog; month: MonthKey; entries: DayE
   .kg { white-space: nowrap; width: 9%; }
   th.items { width: 45%; }
   .count { margin-top: 10pt; }
+  .note { margin-top: 14pt; font-size: 9pt; }
 </style></head><body>
   <div class="brand">Felltagebuch · Monatsübersicht</div>
   <h1>${escapeHtml(dog.name)}</h1>
@@ -78,6 +82,7 @@ export function monthReportHtml(opts: { dog: Dog; month: MonthKey; entries: DayE
   <div class="count muted">${entries.length} ${entries.length === 1 ? 'Tag' : 'Tage'} mit Einträgen</div>`
       : '<p>Keine Einträge in diesem Zeitraum.</p>'
   }
+  <p class="note muted">${NO_VET_NOTE}</p>
 </body></html>`;
 }
 

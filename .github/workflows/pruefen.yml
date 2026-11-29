@@ -1,0 +1,48 @@
+# Prüft jeden Pull Request: Typprüfung, Tests, Datenbank-Regeln und Web-Build.
+# Veröffentlicht wird nichts; das macht web-vorschau.yml erst nach dem Zusammenführen.
+name: Prüfen
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typprüfung
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Tests der Zugriffsregeln (Datenbank)
+        run: npm run test:db
+        env:
+          DATABASE_URL: postgres://postgres@localhost:5432/postgres
+      - name: Web-Version bauen
+        run: npm run build:web
+      - name: Konfiguration prüfen
+        run: npx expo config --type public > /dev/null
+      - name: Expo-Doctor (nur zur Info)
+        run: npx expo-doctor
+        continue-on-error: true

@@ -67,6 +67,7 @@ export default function TrendScreen() {
             </View>
           ))}
         </View>
+        <Text style={styles.note}>Der Verlauf zeigt nur, was du eingetragen hast. Er ist keine Diagnose und ersetzt keinen Tierarzt.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -85,4 +86,5 @@ const styles = StyleSheet.create({
   statLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.text, flexShrink: 1 },
   track: { height: 10, borderRadius: 5, backgroundColor: colors.background, overflow: 'hidden' },
   bar: { height: 10, borderRadius: 5 },
+  note: { fontFamily: fonts.medium, fontSize: 13, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 8 },
 });

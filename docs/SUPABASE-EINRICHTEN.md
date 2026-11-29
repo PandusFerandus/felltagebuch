@@ -22,7 +22,7 @@ Links **Authentication**:
 
 1. **Sign In / Providers → Email**: „Enable Email provider“ an, **„Confirm email“ an**. Speichern.
 2. Gleiche Seite oder **Policies/Passwords**: **Minimum password length = 8**. Speichern.
-3. **URL Configuration → Site URL**: `https://pandusferandus.github.io/felltracker/` eintragen. Speichern.
+3. **URL Configuration → Site URL**: `https://pandusferandus.github.io/felltagebuch/` eintragen. Speichern.
 
 ## Teil C – E-Mail-Vorlagen (mit Code statt Link)
 
