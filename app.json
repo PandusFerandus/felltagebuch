@@ -65,6 +65,17 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Dein Hundetagebuch: Symptome, Gewicht und Termine deines Hundes antippen und den Verlauf sehen."
+    "description": "Dein Hundetagebuch: Symptome, Gewicht und Termine deines Hundes antippen und den Verlauf sehen.",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a360c2c0-c6c5-47dc-abcf-f03f3f0ab085"
+      }
+    },
+    "owner": "pandusferandus"
   }
 }
