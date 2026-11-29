@@ -5,6 +5,7 @@
 // entsteht ein Hinweis für die Person.
 
 import { longDate, toDateKey } from './dates';
+import { normalizeDetails } from './dog-details';
 import { time, type RemoteApi, type RemoteDog, type RemoteEntry } from './remote';
 import type { LocalStore } from './storage';
 import type { CustomItem, DateKey, DayEntry, Dog } from './types';
@@ -80,6 +81,7 @@ export function dogFromRemote(r: RemoteDog, sharedWith?: string[]): Dog {
     foodAmount: r.food_amount,
     vet: { practice: r.vet_practice, address: r.vet_address, phone: r.vet_phone },
     info: r.info,
+    details: normalizeDetails(r.details),
     photo: r.photo,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -101,6 +103,7 @@ export function dogToRemote(d: Dog) {
     vet_address: d.vet.address,
     vet_phone: d.vet.phone,
     info: d.info,
+    details: normalizeDetails(d.details),
     photo: d.photo,
     created_at: d.createdAt,
     updated_at: d.updatedAt,

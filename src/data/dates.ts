@@ -106,7 +106,8 @@ export function formatGermanDate(key: DateKey | ''): string {
 export type BirthdayResult = { ok: true; value: DateKey | '' } | { ok: false; message: string };
 
 /** Liest einen Geburtstag wie "14.3.2022" oder "14.03.2022". Leer ist erlaubt, Zukunft nicht. */
-export function parseBirthday(text: string, today: DateKey): BirthdayResult {
+/** Liest ein Datum TT.MM.JJJJ. `min` ist das früheste erlaubte Datum (für Hunde 1980, für Menschen früher). */
+export function parseBirthday(text: string, today: DateKey, min: DateKey = '1980-01-01'): BirthdayResult {
   const raw = text.trim();
   if (raw === '') return { ok: true, value: '' };
   const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(raw);
@@ -114,6 +115,6 @@ export function parseBirthday(text: string, today: DateKey): BirthdayResult {
   const key = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   if (!isDateKey(key)) return { ok: false, message: 'Diesen Tag gibt es nicht. Bitte prüfe den Geburtstag.' };
   if (key > today) return { ok: false, message: 'Der Geburtstag darf nicht in der Zukunft liegen.' };
-  if (key < '1980-01-01') return { ok: false, message: 'Bitte prüfe das Jahr des Geburtstags.' };
+  if (key < min) return { ok: false, message: 'Bitte prüfe das Jahr des Geburtstags.' };
   return { ok: true, value: key };
 }

@@ -2,8 +2,14 @@
 // Die Bildschirme benutzen ausschließlich das Interface `DataStore`.
 // In Etappe 2 kommt eine zweite Umsetzung dazu, die mit dem Server abgleicht.
 
+import { emptyDetails, normalizeDetails } from './dog-details';
 import { findExistingItem } from './entry-logic';
 import type { AppSettings, CategoryId, CustomItem, DateKey, DayEntry, Dog, SelectedItem, Species } from './types';
+
+
+function withDetails(d: Dog): Dog {
+  return { ...d, details: normalizeDetails(d.details) };
+}
 
 export interface DataStore {
   listDogs(): Promise<Dog[]>;
@@ -84,7 +90,8 @@ export function createLocalStore(
 
   return {
     async listDogs() {
-      return read<Dog[]>(KEYS.dogs, []);
+      // Ältere Hunde haben noch keine "details" – die werden hier ergänzt.
+      return (await read<Dog[]>(KEYS.dogs, [])).map(withDetails);
     },
 
     async createDog({ name, species = 'dog' }) {
@@ -102,6 +109,7 @@ export function createLocalStore(
         foodAmount: '',
         vet: { practice: '', address: '', phone: '' },
         info: '',
+        details: emptyDetails(),
         photo: '',
         createdAt: time,
         updatedAt: time,
@@ -115,7 +123,7 @@ export function createLocalStore(
       const dogs = await read<Dog[]>(KEYS.dogs, []);
       const index = dogs.findIndex((d) => d.id === id);
       if (index < 0) throw new Error('Hund nicht gefunden');
-      const updated: Dog = { ...dogs[index], ...changes, id, updatedAt: now() };
+      const updated: Dog = withDetails({ ...dogs[index], ...changes, id, updatedAt: now() });
       const next = [...dogs];
       next[index] = updated;
       await write(KEYS.dogs, next);

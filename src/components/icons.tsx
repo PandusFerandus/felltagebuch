@@ -69,3 +69,13 @@ export function CameraIcon({ size = 22, color = colors.onPrimary }: IconProps) {
     </Svg>
   );
 }
+
+export function EyeIcon({ size = 24, color = colors.primary, crossed = false }: IconProps & { crossed?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <Circle cx={12} cy={12} r={3} />
+      {crossed && <Path d="M4 4l16 16" />}
+    </Svg>
+  );
+}

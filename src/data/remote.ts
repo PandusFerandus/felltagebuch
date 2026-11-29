@@ -17,6 +17,8 @@ export type RemoteDog = {
   vet_address: string;
   vet_phone: string;
   info: string;
+  /** Weitere Angaben als JSON (siehe dog-details.ts); fehlt bei älteren Datenbanken */
+  details?: unknown;
   photo: string;
   created_at: string;
   updated_at: string;

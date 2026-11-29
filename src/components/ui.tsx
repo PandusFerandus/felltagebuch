@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { colors, fonts, radius } from '@/theme';
 
-import { BackIcon } from './icons';
+import { BackIcon, CheckIcon, EyeIcon } from './icons';
 
 export function PrimaryButton({
   label,
@@ -44,19 +44,53 @@ export function SecondaryButton({ label, onPress, style }: { label: string; onPr
 }
 
 /** Beschriftetes Eingabefeld. */
-export function Field({ label, multiline, ...input }: { label: string } & TextInputProps) {
+export function Field({ label, multiline, secureTextEntry, ...input }: { label: string } & TextInputProps) {
+  // Bei Passwörtern gibt es einen Knopf, mit dem man die Eingabe lesbar machen kann.
+  const [visible, setVisible] = useState(false);
+  const textInput = (
+    <TextInput
+      accessibilityLabel={label}
+      placeholderTextColor={colors.textMuted}
+      multiline={multiline}
+      textAlignVertical={multiline ? 'top' : 'center'}
+      secureTextEntry={secureTextEntry && !visible}
+      {...input}
+      style={[styles.input, multiline && styles.inputMulti, secureTextEntry && styles.inputWithButton, input.style]}
+    />
+  );
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={colors.textMuted}
-        multiline={multiline}
-        textAlignVertical={multiline ? 'top' : 'center'}
-        {...input}
-        style={[styles.input, multiline && styles.inputMulti, input.style]}
-      />
+      {secureTextEntry ? (
+        <View>
+          {textInput}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Passwort verbergen' : 'Passwort anzeigen'}
+            onPress={() => setVisible((v) => !v)}
+            hitSlop={6}
+            style={({ pressed }) => [styles.eyeButton, pressed && styles.pressed]}>
+            <EyeIcon crossed={visible} />
+          </Pressable>
+        </View>
+      ) : (
+        textInput
+      )}
     </View>
+  );
+}
+
+/** Antippbare Auswahl wie "Keine" oder "Nicht bekannt". Erneutes Tippen hebt sie wieder auf. */
+export function ChoiceChip({ label, selected, onPress }: { label: string; selected: boolean; onPress(): void }) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}>
+      {selected && <CheckIcon size={14} />}
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -150,6 +184,41 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 16,
     color: colors.text,
+  },
+  inputWithButton: {
+    paddingRight: 52,
+  },
+  eyeButton: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chip: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  chipSelected: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  chipText: {
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    color: colors.text,
+  },
+  chipTextSelected: {
+    color: colors.onPrimary,
   },
   inputMulti: {
     minHeight: 80,

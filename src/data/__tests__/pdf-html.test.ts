@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { emptyDetails } from '../dog-details';
 import { escapeHtml, monthReportHtml, periodLabel, profileFacts, profileHtml } from '../pdf-html';
 import type { DayEntry, Dog } from '../types';
 
@@ -7,7 +8,7 @@ const today = '2026-11-27';
 const dog: Dog = {
   id: 'd', species: 'dog', name: 'Bella <3', birthday: '2022-03-14', breed: 'Labrador-Mischling',
   medication: '', foodType: 'Trockenfutter', foodAmount: '2 × 150 g', vet: { practice: 'Praxis Beispiel', address: 'Weg 1', phone: '000' },
-  info: 'Verträgt kein Huhn.\nAngst bei Gewitter.', photo: '', createdAt: '', updatedAt: '',
+  info: 'Verträgt kein Huhn.\nAngst bei Gewitter.', details: emptyDetails(), photo: '', createdAt: '', updatedAt: '',
 };
 const entry = (date: string, extra: Partial<DayEntry> = {}): DayEntry => ({
   id: date, dogId: 'd', date, items: [], weightKg: null, note: '', updatedAt: '', ...extra,
@@ -46,7 +47,8 @@ describe('PDF-Inhalte', () => {
   it('Profil mit allen Feldern', () => {
     const facts = profileFacts(dog, today);
     expect(facts.map((f) => f.label)).toEqual([
-      'Geburtstag', 'Alter', 'Rasse', 'Medikamente', 'Futterart', 'Futtermenge', 'Haustierarzt', 'Wichtige weitere Infos',
+      'Geburtstag', 'Alter', 'Rasse', 'Chip-Nummer', 'Futter', 'Futtermenge pro Tag', 'Fütterung', 'Medikamente',
+      'Bekannte Krankheiten & Allergien', 'Haustierarzt', 'Halter*in', 'Wichtige weitere Infos',
     ]);
     expect(facts.find((f) => f.label === 'Medikamente')?.value).toBe('–');
     expect(facts.find((f) => f.label === 'Haustierarzt')?.value).toBe('Praxis Beispiel\nWeg 1\nTel. 000');
@@ -54,5 +56,36 @@ describe('PDF-Inhalte', () => {
     expect(html).toContain('Verträgt kein Huhn.<br>Angst bei Gewitter.');
     expect(html).not.toContain('<img');
     expect(profileHtml({ dog: { ...dog, photo: 'data:image/jpeg;base64,AAA' }, today })).toContain('<img class="photo" src="data:image/jpeg;base64,AAA"');
+  });
+
+  it('Profil mit Fütterung, Medikamenten, Krankheiten und zwei Halter*innen', () => {
+    const full: Dog = {
+      ...dog,
+      medication: 'Apoquel',
+      details: {
+        ...emptyDetails(),
+        feedingPortions: 2,
+        feedingTimes: ['07:00', '18:30'],
+        medicationDose: '16 mg',
+        medicationFrequency: '1 × täglich',
+        conditionsStatus: 'none',
+        chipNumber: '276098100000001',
+        keepers: [
+          { name: 'Anna Beispiel', birthday: '1985-04-02', residence: 'Köln', phone: '0221 123' },
+          { name: 'Ben Beispiel', birthday: '', residence: '', phone: '' },
+        ],
+      },
+    };
+    const facts = Object.fromEntries(profileFacts(full, today).map((f) => [f.label, f.value]));
+    expect(facts['Fütterung']).toBe('2 Portionen: 07:00 und 18:30 Uhr');
+    expect(facts['Medikamente']).toBe('Apoquel\nDosierung: 16 mg\nHäufigkeit: 1 × täglich');
+    expect(facts['Bekannte Krankheiten & Allergien']).toBe('Keine Krankheiten');
+    expect(facts['Chip-Nummer']).toBe('276098100000001');
+    expect(facts['Halter*in 1']).toBe('Anna Beispiel\ngeb. 02.04.1985\nwohnhaft in Köln\nTel. 0221 123');
+    expect(facts['Halter*in 2']).toBe('Ben Beispiel');
+    const unknown = { ...full, details: { ...full.details, medicationStatus: 'unknown' as const, feedingAnyTime: true } };
+    const f2 = Object.fromEntries(profileFacts(unknown, today).map((f) => [f.label, f.value]));
+    expect(f2['Medikamente']).toBe('Nicht bekannt');
+    expect(f2['Fütterung']).toBe('2 Portionen, Uhrzeit egal');
   });
 });

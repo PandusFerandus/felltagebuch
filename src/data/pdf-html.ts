@@ -1,5 +1,6 @@
 import { itemLines } from './catalog';
 import { ageLabel, endOfMonth, formatGermanDate, fromDateKey } from './dates';
+import { feedingSummary, normalizeDetails, STATUS_LABELS } from './dog-details';
 import { formatWeight } from './entry-logic';
 import { monthName, monthOf, type MonthKey } from './month-logic';
 import type { DateKey, DayEntry, Dog } from './types';
@@ -89,15 +90,41 @@ export function monthReportHtml(opts: { dog: Dog; month: MonthKey; entries: DayE
 export type ProfileFact = { label: string; value: string };
 
 export function profileFacts(dog: Dog, today: DateKey): ProfileFact[] {
-  const vet = [dog.vet.practice, dog.vet.address, dog.vet.phone ? `Tel. ${dog.vet.phone}` : ''].filter(Boolean).join('\n');
+  const d = normalizeDetails(dog.details);
+  const lines = (...parts: string[]) => parts.map((p) => p.trim()).filter(Boolean).join('\n');
+  const vet = lines(dog.vet.practice, dog.vet.address, dog.vet.phone ? `Tel. ${dog.vet.phone}` : '');
+  const medication =
+    d.medicationStatus
+      ? STATUS_LABELS.medication[d.medicationStatus]
+      : lines(
+          dog.medication,
+          d.medicationDose ? `Dosierung: ${d.medicationDose}` : '',
+          d.medicationFrequency ? `Häufigkeit: ${d.medicationFrequency}` : '',
+        );
+  const conditions = d.conditionsStatus ? STATUS_LABELS.conditions[d.conditionsStatus] : d.conditions;
+  const keepers: ProfileFact[] = (d.keepers.length ? d.keepers : [null]).map((k, i, all) => ({
+    label: all.length > 1 ? `Halter*in ${i + 1}` : 'Halter*in',
+    value: k
+      ? lines(
+          k.name,
+          k.birthday ? `geb. ${formatGermanDate(k.birthday)}` : '',
+          k.residence ? `wohnhaft in ${k.residence}` : '',
+          k.phone ? `Tel. ${k.phone}` : '',
+        )
+      : '',
+  }));
   return [
     { label: 'Geburtstag', value: formatGermanDate(dog.birthday) },
     { label: 'Alter', value: ageLabel(dog.birthday, today) },
     { label: 'Rasse', value: dog.breed },
-    { label: 'Medikamente', value: dog.medication },
-    { label: 'Futterart', value: dog.foodType },
-    { label: 'Futtermenge', value: dog.foodAmount },
+    { label: 'Chip-Nummer', value: d.chipNumber },
+    { label: 'Futter', value: dog.foodType },
+    { label: 'Futtermenge pro Tag', value: dog.foodAmount },
+    { label: 'Fütterung', value: feedingSummary(d) },
+    { label: 'Medikamente', value: medication },
+    { label: 'Bekannte Krankheiten & Allergien', value: conditions },
     { label: 'Haustierarzt', value: vet },
+    ...keepers,
     { label: 'Wichtige weitere Infos', value: dog.info },
   ].map((f) => ({ ...f, value: f.value.trim() || '–' }));
 }
