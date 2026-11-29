@@ -1,5 +1,5 @@
 {
-  "name": "felltracker",
+  "name": "felltagebuch",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -48,7 +48,7 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "build:web": "expo export --platform web",
+    "build:web": "expo export --platform web && node scripts/rechtliches-html.mjs",
     "lint": "expo lint",
     "test:db": "jest --config jest.db.config.js"
   },

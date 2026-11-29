@@ -1,5 +1,5 @@
 # Baut bei jeder Änderung auf main die Web-Version und veröffentlicht sie
-# über GitHub Pages: https://pandusferandus.github.io/felltracker/
+# über GitHub Pages: https://pandusferandus.github.io/felltagebuch/
 # Vorher laufen Typprüfung, Tests und die Tests der Datenbank-Zugriffsregeln.
 name: Web-Vorschau
 

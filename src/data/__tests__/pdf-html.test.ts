@@ -36,6 +36,7 @@ describe('PDF-Inhalte', () => {
     expect(html).toContain('a&lt;b');
     expect(html).toContain('1 Tag mit Einträgen');
     expect(html).toContain('table-header-group');
+    expect(html).toContain('kein Ersatz für eine tierärztliche Untersuchung');
   });
 
   it('leerer Monat', () => {

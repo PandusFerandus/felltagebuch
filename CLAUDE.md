@@ -16,7 +16,7 @@ Wo diese Anleitung vom Prototyp abweicht, gilt die Anleitung.
 - Sage mir am Ende jedes Pakets: was fertig ist, was ich anklicken muss (z. B. Pull Request zusammenführen) und was ich ausprobieren soll.
 - Frage vorher, wenn etwas Geld kostet, Daten löscht oder von dieser Anleitung abweicht.
 - Keine Passwörter oder geheimen Schlüssel in den Code. Das Repository kann öffentlich sein.
-- Das Repository heißt (noch) `felltracker`; interne Speichernamen (`felltracker:v1:…`) bleiben so, damit vorhandene Daten erhalten bleiben.
+- Das Repository heißt `felltagebuch` (früher `felltracker`); interne Speichernamen (`felltracker:v1:…`) bleiben so, damit vorhandene Daten erhalten bleiben.
 
 ## 3. Technik
 
@@ -132,5 +132,11 @@ In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 
 **Etappe 3 – Veröffentlichung**
 App-Symbol, Startbild, Datenschutzerklärung, Impressum, Hinweis "ersetzt keinen Tierarzt", Konto-Löschung prüfen, Test auf echten Handys, Store-Einträge. Aktuelle Anforderungen von Apple und Google vorher nachlesen (Gebühren, Testpflicht für neue Google-Konten, Angaben zum Datenschutz). Vor der Veröffentlichung an die Markenprüfung für den Namen "Felltagebuch" erinnern.
+
+**Entschieden (Etappe 3):**
+- Veröffentlichung in beiden Stores; Builds über Expo EAS in der Cloud, Bedienung über GitHub Codespaces (Anleitung: `docs/VEROEFFENTLICHEN.md`, Store-Texte: `docs/STORE-TEXTE.md`).
+- Bundle-ID / Paketname: `io.github.pandusferandus.felltagebuch` (nach dem ersten Store-Upload nicht mehr änderbar).
+- Impressum, Datenschutz und "Konto löschen" stehen in `src/legal/rechtliches.json`; daraus entstehen die Seiten in der App und beim Web-Build `datenschutz.html`, `impressum.html`, `konto-loeschen.html`. Kontakt-E-Mail: felltagebuch@gmail.com.
+- Jeder Pull Request wird durch `.github/workflows/pruefen.yml` geprüft.
 
 **Nicht bauen:** Push-Benachrichtigungen, Werbung, Tracking oder Analyse-Dienste, Bezahlfunktionen.
