@@ -41,14 +41,14 @@
         {
           "titel": "Nutzung ohne Konto",
           "absaetze": [
-            "Deine Hunde (samt Angaben zu Halter*innen), Profilbilder, Tageseinträge und eigenen Punkte werden nur auf deinem Gerät gespeichert (in der Web-Version im Speicher deines Browsers). Sie werden weder an uns noch an andere übertragen.",
+            "Deine Hunde (samt Angaben zu Halter*innen), Profilbilder, Tageseinträge, Erinnerungen und eigenen Punkte werden nur auf deinem Gerät gespeichert (in der Web-Version im Speicher deines Browsers). Sie werden weder an uns noch an andere übertragen.",
             "Du kannst sie jederzeit unter „Einstellungen → Mein Konto → Alle Daten löschen“ löschen oder indem du die App entfernst."
           ]
         },
         {
           "titel": "Nutzung mit Konto",
           "absaetze": [
-            "Wenn du ein Konto erstellst, speichern wir: deinen Namen, deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Prüfwert, nicht lesbar), die Angaben zu deinen Hunden samt Profilbild (dazu gehören auch Angaben zu Halter*innen wie Name, Geburtsdatum, Wohnort und Telefonnummer, wenn du sie einträgst), deine Tageseinträge, deine eigenen Punkte sowie Einladungen und wer welchen Hund mitverwaltet.",
+            "Wenn du ein Konto erstellst, speichern wir: deinen Namen, deine E-Mail-Adresse, dein Passwort (nur als verschlüsselter Prüfwert, nicht lesbar), die Angaben zu deinen Hunden samt Profilbild (dazu gehören auch Angaben zu Halter*innen wie Name, Geburtsdatum, Wohnort und Telefonnummer, wenn du sie einträgst), deine Tageseinträge und Erinnerungen, deine eigenen Punkte sowie Einladungen und wer welchen Hund mitverwaltet.",
             "Zweck: dir ein Konto bereitzustellen, deine Daten zwischen deinen Geräten abzugleichen und das gemeinsame Verwalten eines Hundes zu ermöglichen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung der App, die du angefordert hast).",
             "Personen, mit denen du einen Hund gemeinsam verwaltest, sehen deinen Namen, deine E-Mail-Adresse und alle Daten zu diesem Hund. Lädst du jemanden ein, speichern wir dessen E-Mail-Adresse, damit die Einladung zugeordnet werden kann.",
             "Trägst du Angaben zu anderen Personen ein, z. B. eine*n zweite*n Halter*in, sprich das bitte vorher mit ihnen ab.",
@@ -122,7 +122,7 @@
         {
           "titel": "Was gelöscht wird",
           "absaetze": [
-            "Dein Konto mit Name, E-Mail-Adresse und Passwort, deine Hunde mit allen Tageseinträgen und Profilbildern, deine eigenen Punkte und deine Einladungen. Die Löschung erfolgt sofort und endgültig.",
+            "Dein Konto mit Name, E-Mail-Adresse und Passwort, deine Hunde mit allen Tageseinträgen, Erinnerungen und Profilbildern, deine eigenen Punkte und deine Einladungen. Die Löschung erfolgt sofort und endgültig.",
             "Hunde, die du mit anderen gemeinsam verwaltest, werden nicht gelöscht: Sie gehen mit ihren Einträgen an die Person über, die am längsten mitverwaltet."
           ]
         },

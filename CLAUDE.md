@@ -80,8 +80,16 @@ Je Monat eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungs
 - Profilbild: nach dem Aufnehmen/Auswählen und über "Ausschnitt ändern" eigenes Zuschneide-Fenster (verschieben, zoomen), funktioniert auch im Web.
 - "Als PDF teilen": Vorschau, dann ein Knopf "PDF teilen", der das Teilen-Menü des Handys öffnet (dort WhatsApp oder E-Mail wählen). Im Web: Drucken bzw. als PDF speichern.
 
+### Erinnerungen
+- Unten in "Tag eintragen" eine Karte "Erinnerungen" mit "+ Erinnerung hinzufügen"; außerdem Liste unter Einstellungen → Erinnerungen.
+- Anlegen: "Woran erinnern?" (Auswahl: Impfung, Wurmkur, Floh-/Zeckenschutz, Tierarztbesuch, Medikament, Hundefriseur, Physiotherapie, Eigene Erinnerung mit eigenem Text), Notiz, "Wie oft?" (Einmalig, Jede Woche, Alle x Wochen, Jeden Monat, Alle x Monate, Einmal im Jahr), erster Termin.
+- Farbe Petrol (`colors.reminder`), Symbol Glocke. Im Kalender und in der Kalenderleiste eine Glocke an Tagen mit Erinnerung.
+- Fällige und überfällige Erinnerungen erscheinen auf der Startseite ("Heute: Impfung fällig" / "Wurmkur fällig seit …") mit "Erledigt". Erledigt trägt das passende Ereignis in den heutigen Tag ein (bei Medikament und eigenen Erinnerungen eine Zeile in den Notizen). Nur der letzte verpasste Termin je Erinnerung wird angezeigt.
+- Nur in der App, keine Benachrichtigungen aufs Handy.
+- Daten: `src/data/reminders.ts`, Server-Tabelle `reminders` (gelöschte bleiben als Vermerk), Abgleich wie bei den Einträgen.
+
 ### Einstellungen
-Hundeprofil, Gemeinsam verwalten, Meine Hunde, Mein Konto.
+Hundeprofil, Erinnerungen, Gemeinsam verwalten, Meine Hunde, Mein Konto.
 
 ### Meine Hunde
 Hund wechseln (Kennzeichnung "dein Hund" / "mit dir geteilt"), neuen Hund hinzufügen.

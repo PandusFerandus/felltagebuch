@@ -6,14 +6,16 @@
 
 import { longDate, toDateKey } from './dates';
 import { normalizeDetails } from './dog-details';
-import { time, type RemoteApi, type RemoteDog, type RemoteEntry } from './remote';
+import { normalizeReminder, type Reminder } from './reminders';
+import { time, type RemoteApi, type RemoteDog, type RemoteEntry, type RemoteReminder } from './remote';
 import type { LocalStore } from './storage';
 import type { CustomItem, DateKey, DayEntry, Dog } from './types';
 
 export type Op =
   | { kind: 'dog'; id: string }
   | { kind: 'entry'; dogId: string; date: DateKey; at: string }
-  | { kind: 'custom'; id: string };
+  | { kind: 'custom'; id: string }
+  | { kind: 'reminder'; id: string };
 
 export type SyncState = {
   userId: string | null;
@@ -63,6 +65,7 @@ export async function enqueueEverything(local: LocalStore): Promise<number> {
     for (const e of Object.values(entries)) ops.push({ kind: 'entry', dogId: d.id, date: e.date, at: e.updatedAt });
   }
   for (const c of await local.listCustomItems()) ops.push({ kind: 'custom', id: c.id });
+  for (const r of await local.listAllReminders()) ops.push({ kind: 'reminder', id: r.id });
   await enqueue(local, ops);
   return dogs.length;
 }
@@ -122,6 +125,44 @@ export function entryFromRemote(r: RemoteEntry): DayEntry {
   };
 }
 
+export function reminderFromRemote(r: RemoteReminder): Reminder {
+  return normalizeReminder({
+    id: r.id,
+    dogId: r.dog_id,
+    kind: r.kind as Reminder['kind'],
+    customLabel: r.custom_label,
+    note: r.note,
+    unit: r.unit as Reminder['unit'],
+    every: r.every,
+    startDate: r.start_date,
+    done: r.done,
+    deleted: r.deleted,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  });
+}
+
+export function reminderToRemote(r: Reminder): RemoteReminder {
+  return {
+    id: r.id,
+    dog_id: r.dogId,
+    kind: r.kind,
+    custom_label: r.customLabel,
+    note: r.note,
+    unit: r.unit,
+    every: r.every,
+    start_date: r.startDate,
+    done: r.done,
+    deleted: r.deleted,
+    created_at: r.createdAt,
+    updated_at: r.updatedAt,
+  };
+}
+
+/** Vergleicht zwei Fassungen ohne Rücksicht auf die Schreibweise der Zeitstempel. */
+const sameReminder = (a: Reminder, b: Reminder) =>
+  JSON.stringify({ ...a, createdAt: 0, updatedAt: time(a.updatedAt) }) === JSON.stringify({ ...b, createdAt: 0, updatedAt: time(b.updatedAt) });
+
 export type SyncResult = { notices: string[]; changed: boolean };
 
 /** Ein vollständiger Abgleich: erst eigene Änderungen senden, dann neue Daten holen. */
@@ -139,10 +180,13 @@ export async function syncOnce(local: LocalStore, remote: RemoteApi, userId: str
 
   // 1. Senden – Hunde zuerst (Einträge brauchen den Hund auf dem Server), dann eigene Punkte, dann Einträge.
   const outbox = await readOutbox(local);
-  const order = { dog: 0, custom: 1, entry: 2 } as const;
+  const order = { dog: 0, custom: 1, entry: 2, reminder: 3 } as const;
   const done = new Set<string>();
   const dogs = new Map((await local.listDogs()).map((d) => [d.id, d]));
   const custom = new Map((await local.listCustomItems()).map((c) => [c.id, c]));
+  const reminders = new Map((await local.listAllReminders()).map((r) => [r.id, r]));
+  // Fehlt auf dem Server noch die Tabelle für Erinnerungen, bleiben diese vorgemerkt; der Rest läuft weiter.
+  let remindersAvailable = true;
 
   for (const op of [...outbox].sort((a, b) => order[a.kind] - order[b.kind])) {
     if (op.kind === 'dog') {
@@ -155,6 +199,23 @@ export async function syncOnce(local: LocalStore, remote: RemoteApi, userId: str
       if (time(saved.updated_at) > time(dog.updatedAt)) changed = true;
       await local.putDog(dogFromRemote(saved, dog.sharedWith));
       done.add(opKey(op));
+    } else if (op.kind === 'reminder') {
+      const mine = reminders.get(op.id);
+      if (!mine || !dogs.has(mine.dogId) || !remindersAvailable) {
+        if (!mine || !dogs.has(mine.dogId)) done.add(opKey(op));
+        continue;
+      }
+      try {
+        const saved = reminderFromRemote(await remote.upsertReminder(reminderToRemote(mine)));
+        if (!sameReminder(saved, mine)) {
+          await local.putReminder(saved);
+          changed = true;
+        }
+        done.add(opKey(op));
+      } catch (e) {
+        if (!isMissingTable(e)) throw e;
+        remindersAvailable = false;
+      }
     } else if (op.kind === 'custom') {
       const item = custom.get(op.id);
       if (item) {
@@ -235,6 +296,25 @@ export async function syncOnce(local: LocalStore, remote: RemoteApi, userId: str
       const cursor = state.entryCursors[r.id];
       if (!cursor || time(row.server_updated_at) > time(cursor)) state.entryCursors[r.id] = row.server_updated_at;
     }
+
+    if (remindersAvailable) {
+      try {
+        const rows = await remote.listReminders(r.id);
+        const localById = new Map((await local.listAllReminders()).map((x) => [x.id, x]));
+        for (const row of rows) {
+          const theirs = reminderFromRemote(row);
+          const mine = localById.get(theirs.id);
+          if (mine && pendingKeys.has(`reminder:${mine.id}`) && time(mine.updatedAt) >= time(theirs.updatedAt)) continue;
+          if (!mine || !sameReminder(mine, theirs)) {
+            await local.putReminder(theirs);
+            changed = true;
+          }
+        }
+      } catch (e) {
+        if (!isMissingTable(e)) throw e;
+        remindersAvailable = false;
+      }
+    }
   }
 
   // Eigene Punkte: Server-Liste plus noch nicht gesendete eigene.
@@ -264,3 +344,10 @@ function cryptoLikeId(op: Extract<Op, { kind: 'entry' }>): string {
   const hex = Array.from(`${op.dogId}${op.date}`).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(8, '0');
   return `${hex}-0000-4000-8000-${op.date.replace(/-/g, '').padEnd(12, '0')}`;
 }
+
+/** Die Tabelle für Erinnerungen gibt es auf dem Server noch nicht (Datenbank-Update fehlt). */
+function isMissingTable(e: unknown): boolean {
+  const code = (e as { code?: string } | null)?.code ?? '';
+  return ['PGRST202', 'PGRST205', '42P01', '42883'].includes(code);
+}
+

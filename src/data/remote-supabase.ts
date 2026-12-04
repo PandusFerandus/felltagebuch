@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-import type { Invite, PendingInvite, Person, RemoteApi, RemoteCustomItem, RemoteDog, RemoteEntry } from './remote';
+import type { Invite, PendingInvite, Person, RemoteApi, RemoteCustomItem, RemoteDog, RemoteEntry, RemoteReminder } from './remote';
 
 function check<T>(res: { data: T | null; error: { message: string; code?: string } | null }): T {
   if (res.error) throw Object.assign(new Error(res.error.message), { code: res.error.code });
@@ -73,6 +73,34 @@ export const supabaseRemote: RemoteApi = {
     const res = await supabase.from('custom_items').insert(c);
     // 23505: Den Namen gibt es schon – dann gilt der vorhandene.
     if (res.error && res.error.code !== '23505') check(res);
+  },
+
+  async listReminders(dogId) {
+    return check(
+      await supabase
+        .from('reminders')
+        .select('id, dog_id, kind, custom_label, note, unit, every, start_date, done, deleted, created_at, updated_at')
+        .eq('dog_id', dogId),
+    ) as RemoteReminder[];
+  },
+
+  async upsertReminder(r) {
+    return check(
+      await supabase.rpc('upsert_reminder', {
+        p_id: r.id,
+        p_dog_id: r.dog_id,
+        p_kind: r.kind,
+        p_custom_label: r.custom_label,
+        p_note: r.note,
+        p_unit: r.unit,
+        p_every: r.every,
+        p_start_date: r.start_date,
+        p_done: r.done,
+        p_deleted: r.deleted,
+        p_created_at: r.created_at || null,
+        p_updated_at: r.updated_at,
+      }),
+    ) as RemoteReminder;
   },
 
   async dogPeople(dogId) {

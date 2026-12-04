@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CheckIcon } from '@/components/icons';
+import { BellIcon, CheckIcon } from '@/components/icons';
 import { PrimaryButton, ScreenHeader } from '@/components/ui';
 import { useAppData } from '@/data/app-data';
 import { catalogFor, type Category } from '@/data/catalog';
 import { isDateKey, longDate } from '@/data/dates';
 import { formatWeight, itemsForCategory, sameItem, toggleItem, type Draft } from '@/data/entry-logic';
+import { remindersOn, reminderTitle, repeatLabel } from '@/data/reminders';
 import type { CategoryId, DateKey, DayEntry, Dog, SelectedItem } from '@/data/types';
 import { useToday } from '@/data/use-today';
 import { colors, fonts, radius } from '@/theme';
@@ -31,7 +32,7 @@ export default function DayEntryScreen() {
 }
 
 function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today: DateKey; entry: DayEntry | undefined }) {
-  const { customItems, saveDay, addCustomItem, setFlash } = useAppData();
+  const { customItems, saveDay, addCustomItem, setFlash, reminders } = useAppData();
   const future = date > today;
   const [draft, setDraft] = useState<Draft>(() => ({
     items: entry?.items ?? [],
@@ -150,6 +151,34 @@ function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today
             textAlignVertical="top"
             style={[styles.input, styles.note]}
           />
+
+          <View style={styles.card}>
+            <View style={styles.cardHead}>
+              <BellIcon size={18} />
+              <Text style={styles.cardTitle}>Erinnerungen</Text>
+            </View>
+            {remindersOn(reminders, date).map(({ reminder, done }) => (
+              <Pressable
+                key={reminder.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Erinnerung ${reminderTitle(reminder)} bearbeiten`}
+                onPress={() => router.push({ pathname: '/erinnerung', params: { id: reminder.id } })}
+                style={({ pressed }) => [styles.reminderRow, pressed && styles.pressed]}>
+                <Text style={styles.reminderTitle}>
+                  {reminderTitle(reminder)}
+                  {done ? ' – erledigt' : ''}
+                </Text>
+                <Text style={styles.reminderSub}>{repeatLabel(reminder.unit, reminder.every)}</Text>
+              </Pressable>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/erinnerung', params: { datum: date } })}
+              style={({ pressed }) => [styles.addReminder, pressed && styles.pressed]}>
+              <Text style={styles.addReminderText}>+ Erinnerung hinzufügen</Text>
+            </Pressable>
+            <Text style={styles.reminderHint}>z. B. Impfung, Wurmkur oder Tierarzt – auf Wunsch regelmäßig wiederholt.</Text>
+          </View>
         </ScrollView>
 
         <View style={styles.footer}>
@@ -241,6 +270,21 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   catDot: { width: 12, height: 12, borderRadius: 6 },
   cardTitle: { fontFamily: fonts.extraBold, fontSize: 17, color: colors.text },
+  reminderRow: { minHeight: 44, justifyContent: 'center', borderRadius: radius.small, backgroundColor: colors.reminderLight, paddingHorizontal: 12, paddingVertical: 6 },
+  reminderTitle: { fontFamily: fonts.extraBold, fontSize: 15, color: colors.reminder },
+  reminderSub: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
+  addReminder: {
+    minHeight: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: colors.reminder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  addReminderText: { fontFamily: fonts.extraBold, fontSize: 15, color: colors.reminder },
+  reminderHint: { fontFamily: fonts.medium, fontSize: 13, color: colors.textMuted },
+  pressed: { opacity: 0.8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: 44,

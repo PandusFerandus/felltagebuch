@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { categoriesOf, catalogFor, itemLines } from '../catalog';
-import { createLocalStore, type DataStore, type KeyValueStorage } from '../storage';
+import { createLocalStore, type KeyValueStorage, type LocalStore } from '../storage';
 
 function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -16,7 +16,7 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 
 describe('Speicher-Schicht', () => {
   let kv: ReturnType<typeof memoryStorage>;
-  let store: DataStore;
+  let store: LocalStore;
   let counter: number;
 
   beforeEach(() => {
@@ -44,6 +44,21 @@ describe('Speicher-Schicht', () => {
     const updated = await store.updateDog('alt', { details: { ...dog.details, chipNumber: '123' } });
     expect(updated.details.chipNumber).toBe('123');
     expect((await store.listDogs())[0].details.chipNumber).toBe('123');
+  });
+
+  it('speichert, ändert und löscht Erinnerungen je Hund', async () => {
+    const dog = await store.createDog({ name: 'Panda' });
+    const input = { dogId: dog.id, kind: 'vaccination' as const, customLabel: '', note: '', unit: 'year' as const, every: 1, startDate: '2027-03-01', done: [] };
+    const r = await store.saveReminder(input);
+    expect(await store.listReminders(dog.id)).toEqual([r]);
+    const changed = await store.saveReminder({ ...input, id: r.id, note: 'Tollwut' });
+    expect(changed.createdAt).toBe(r.createdAt);
+    expect((await store.listReminders(dog.id))[0].note).toBe('Tollwut');
+    await store.deleteReminder(r.id);
+    expect(await store.listReminders(dog.id)).toEqual([]);
+    expect((await store.listAllReminders())[0].deleted).toBe(true);
+    await store.removeDogLocally(dog.id);
+    expect(await store.listAllReminders()).toEqual([]);
   });
 
   it('legt einen Hund mit Namen an', async () => {

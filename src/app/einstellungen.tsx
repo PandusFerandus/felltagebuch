@@ -10,6 +10,7 @@ export default function SettingsScreen() {
   const { activeDog, account } = useAppData();
   const items: { href: Href; name: string; text: string }[] = [
     { href: '/profil', name: 'Hundeprofil', text: `Angaben zu ${activeDog?.name ?? 'deinem Hund'} ändern und teilen` },
+    { href: '/erinnerungen', name: 'Erinnerungen', text: 'Impfung, Wurmkur, Tierarzt und mehr' },
     { href: '/gemeinsam', name: 'Gemeinsam verwalten', text: account ? 'Personen einladen' : 'Dafür brauchst du ein Konto' },
     { href: '/hunde', name: 'Meine Hunde', text: 'Hund wechseln oder hinzufügen' },
     { href: '/konto', name: 'Mein Konto', text: account ? 'Abmelden oder Konto löschen' : 'Du nutzt die App ohne Konto' },

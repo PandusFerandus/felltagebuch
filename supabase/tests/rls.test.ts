@@ -18,6 +18,7 @@ const B = '00000000-0000-4000-8000-00000000000b';
 const C = '00000000-0000-4000-8000-00000000000c';
 const EMAIL: Record<string, string> = { [A]: 'anna@beispiel.de', [B]: 'ben@beispiel.de', [C]: 'cem@beispiel.de' };
 const DOG = '11111111-1111-4111-8111-111111111111';
+const REM = '00000000-0000-4000-8000-0000000000e1';
 const DOG2 = '22222222-2222-4222-8222-222222222222';
 
 const d = ADMIN_URL ? describe : describe.skip;
@@ -38,6 +39,7 @@ d('Zugriffsregeln', () => {
     await db.query(sql('tests/auth-mock.sql'));
     await db.query(sql('migrations/20261128000000_etappe2.sql'));
     await db.query(sql('migrations/20261129000000_hundeprofil.sql'));
+    await db.query(sql('migrations/20261204000000_erinnerungen.sql'));
   });
 
   afterAll(async () => {
@@ -179,6 +181,30 @@ d('Zugriffsregeln', () => {
     expect((await as(A, 'select breed, details from public.dogs'))[0]).toEqual({ breed: 'Pudel', details: { ...details, chipNumber: '2' } });
     // Nur JSON-Objekte erlaubt
     await expect(saveDetails(A, ['kaputt'], '2026-11-05T10:00:00Z')).rejects.toThrow();
+  });
+
+  it('Erinnerungen sehen und ändern nur Beteiligte; die neuere Änderung gewinnt', async () => {
+    const save = (user: string, note: string, updatedAt: string, dog = DOG) =>
+      as(user, `select * from public.upsert_reminder($1, $2, 'vaccination', '', $3, 'year', 1::smallint, '2027-03-01', '[]'::jsonb, false, null, $4)`, [
+        REM, dog, note, updatedAt,
+      ]);
+    await createDog(A);
+    await save(A, 'Tollwut', '2026-12-01T10:00:00Z');
+    expect((await as(A, 'select note from public.reminders'))[0].note).toBe('Tollwut');
+    expect(await as(B, 'select * from public.reminders')).toEqual([]);
+    await expect(save(B, 'fremd', '2026-12-02T10:00:00Z')).rejects.toThrow();
+    await share();
+    expect((await as(B, 'select note from public.reminders'))[0].note).toBe('Tollwut');
+    await save(B, 'Tollwut + Staupe', '2026-12-03T10:00:00Z');
+    // ältere Änderung wird ignoriert
+    const old = await save(A, 'veraltet', '2026-12-02T12:00:00Z');
+    expect(old[0].note).toBe('Tollwut + Staupe');
+    // ungültige Werte werden abgelehnt
+    await expect(
+      as(A, `select * from public.upsert_reminder($1, $2, 'quatsch', '', '', 'year', 1::smallint, '2027-03-01', '[]'::jsonb, false, null, now())`, [
+        '00000000-0000-4000-8000-0000000000e2', DOG,
+      ]),
+    ).rejects.toThrow();
   });
 
   it('die Besitzerperson entfernt Personen, danach ist der Zugriff weg', async () => {
