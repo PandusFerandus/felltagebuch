@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { categoriesOf, catalogFor, itemLines } from '../catalog';
-import { createLocalStore, type DataStore, type KeyValueStorage } from '../storage';
+import { createLocalStore, type KeyValueStorage, type LocalStore } from '../storage';
 
 function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -16,7 +16,7 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 
 describe('Speicher-Schicht', () => {
   let kv: ReturnType<typeof memoryStorage>;
-  let store: DataStore;
+  let store: LocalStore;
   let counter: number;
 
   beforeEach(() => {
