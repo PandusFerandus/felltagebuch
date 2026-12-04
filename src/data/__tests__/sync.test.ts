@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-import { time, type Person, type RemoteApi, type RemoteCustomItem, type RemoteDog, type RemoteEntry } from '../remote';
+import { time, type Person, type RemoteApi, type RemoteCustomItem, type RemoteDog, type RemoteEntry, type RemoteReminder } from '../remote';
 import { createLocalStore, type KeyValueStorage, type LocalStore } from '../storage';
 import { enqueue, enqueueEverything, readOutbox, syncOnce } from '../sync';
 
@@ -22,6 +22,9 @@ class FakeRemote implements RemoteApi {
   entries = new Map<string, RemoteEntry>();
   custom: RemoteCustomItem[] = [];
   people: Record<string, Person[]> = {};
+  reminders = new Map<string, RemoteReminder>();
+  /** Datenbank-Update für Erinnerungen noch nicht eingespielt */
+  noReminderTable = false;
   offline = false;
   clock = 1000;
   private stamp() {
@@ -66,6 +69,18 @@ class FakeRemote implements RemoteApi {
   async dogPeople(dogId: string) {
     this.check();
     return this.people[dogId] ?? [];
+  }
+  async listReminders(dogId: string) {
+    this.check();
+    if (this.noReminderTable) throw Object.assign(new Error('missing'), { code: 'PGRST205' });
+    return [...this.reminders.values()].filter((r) => r.dog_id === dogId);
+  }
+  async upsertReminder(r: RemoteReminder) {
+    this.check();
+    if (this.noReminderTable) throw Object.assign(new Error('missing'), { code: 'PGRST202' });
+    const cur = this.reminders.get(r.id);
+    if (!cur || time(cur.updated_at) < time(r.updated_at)) this.reminders.set(r.id, { ...r, created_at: cur?.created_at ?? r.created_at });
+    return this.reminders.get(r.id)!;
   }
   /** Änderung von einem anderen Gerät */
   otherDevice(e: Omit<RemoteEntry, 'server_updated_at'>) {
@@ -200,5 +215,71 @@ describe('Abgleich mit dem Server', () => {
     await syncOnce(local, remote, ME);
     expect((await local.listDogs()).map((d) => [d.name, d.ownerId])).toEqual([['Milo', 'u2']]);
     expect(Object.keys(await local.listEntries('fremd'))).toEqual(['2026-11-25']);
+  });
+
+  describe('Erinnerungen', () => {
+    const input = (dogId: string) => ({
+      dogId, kind: 'deworming' as const, customLabel: '', note: '', unit: 'month' as const, every: 3, startDate: '2026-12-01', done: [],
+    });
+
+    it('überträgt neue, geänderte und gelöschte Erinnerungen', async () => {
+      const dog = await local.createDog({ name: 'Panda' });
+      await enqueue(local, [{ kind: 'dog', id: dog.id }]);
+      const r = await local.saveReminder(input(dog.id));
+      await enqueue(local, [{ kind: 'reminder', id: r.id }]);
+      await syncOnce(local, remote, ME);
+      expect(remote.reminders.get(r.id)?.kind).toBe('deworming');
+      expect(await readOutbox(local)).toEqual([]);
+
+      nowMs += 60_000;
+      await local.deleteReminder(r.id);
+      await enqueue(local, [{ kind: 'reminder', id: r.id }]);
+      await syncOnce(local, remote, ME);
+      expect(remote.reminders.get(r.id)?.deleted).toBe(true);
+    });
+
+    it('übernimmt Erinnerungen von anderen Geräten, eigene neuere Änderungen gewinnen', async () => {
+      const dog = await local.createDog({ name: 'Panda' });
+      await enqueue(local, [{ kind: 'dog', id: dog.id }]);
+      await syncOnce(local, remote, ME);
+      remote.reminders.set('other', {
+        id: 'other', dog_id: dog.id, kind: 'vaccination', custom_label: '', note: 'Tollwut', unit: 'year', every: 1,
+        start_date: '2027-03-01', done: [], deleted: false, created_at: '2026-11-27T09:00:00Z', updated_at: '2026-11-27T09:00:00Z',
+      });
+      await syncOnce(local, remote, ME);
+      const [mine] = await local.listReminders(dog.id);
+      expect(mine.note).toBe('Tollwut');
+
+      nowMs += 60_000;
+      const edited = await local.saveReminder({ ...mine, note: 'Tollwut + Staupe' });
+      await enqueue(local, [{ kind: 'reminder', id: edited.id }]);
+      await syncOnce(local, remote, ME);
+      expect(remote.reminders.get('other')?.note).toBe('Tollwut + Staupe');
+      expect((await local.listReminders(dog.id))[0].note).toBe('Tollwut + Staupe');
+    });
+
+    it('ohne Datenbank-Update bleiben Erinnerungen vorgemerkt, der Rest wird trotzdem abgeglichen', async () => {
+      remote.noReminderTable = true;
+      const dog = await local.createDog({ name: 'Panda' });
+      await enqueue(local, [{ kind: 'dog', id: dog.id }]);
+      const r = await local.saveReminder(input(dog.id));
+      await enqueue(local, [{ kind: 'reminder', id: r.id }]);
+      await syncOnce(local, remote, ME);
+      expect(remote.dogs.has(dog.id)).toBe(true);
+      expect((await readOutbox(local)).map((o) => o.kind)).toEqual(['reminder']);
+
+      remote.noReminderTable = false;
+      await syncOnce(local, remote, ME);
+      expect(remote.reminders.has(r.id)).toBe(true);
+      expect(await readOutbox(local)).toEqual([]);
+    });
+
+    it('nimmt Erinnerungen beim Erstellen eines Kontos mit', async () => {
+      const dog = await local.createDog({ name: 'Panda' });
+      const r = await local.saveReminder(input(dog.id));
+      await enqueueEverything(local);
+      await syncOnce(local, remote, ME);
+      expect(remote.reminders.has(r.id)).toBe(true);
+    });
   });
 });

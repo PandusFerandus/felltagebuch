@@ -40,6 +40,7 @@ SO EINFACH GEHT'S
 • Kalender mit farbigen Punkten für jede Kategorie
 • Verlauf je Monat: Gewichtskurve und an wie vielen Tagen etwas aufgetreten ist
 • Termine für künftige Tage eintragen, z. B. Impfung oder Tierarzt
+• Erinnerungen für Impfung, Wurmkur, Medikamente & Co. – einmalig oder regelmäßig, mit „Erledigt“-Knopf
 
 FÜR DEN TIERARZT
 • Monatsübersicht als PDF – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail

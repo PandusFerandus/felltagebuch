@@ -45,6 +45,21 @@ export type RemoteCustomItem = {
   created_at: string;
 };
 
+export type RemoteReminder = {
+  id: string;
+  dog_id: string;
+  kind: string;
+  custom_label: string;
+  note: string;
+  unit: string;
+  every: number;
+  start_date: DateKey;
+  done: DateKey[];
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Person = { userId: string; name: string; email: string; role: 'owner' | 'member' };
 export type Invite = { id: string; dogId: string; dogName: string; invitedBy: string };
 export type PendingInvite = { id: string; email: string };
@@ -58,6 +73,10 @@ export interface RemoteApi {
   /** Legt an; gibt es den Namen schon, passiert nichts. */
   insertCustomItem(item: RemoteCustomItem): Promise<void>;
   dogPeople(dogId: string): Promise<Person[]>;
+  /** Alle Erinnerungen eines Hundes, auch gelöschte */
+  listReminders(dogId: string): Promise<RemoteReminder[]>;
+  /** Anlegen oder ändern; die neuere Änderung gewinnt. Gibt die Fassung vom Server zurück. */
+  upsertReminder(reminder: RemoteReminder): Promise<RemoteReminder>;
 }
 
 /** Vergleich von Zeitstempeln unabhängig von der Schreibweise (Z oder +00:00) */

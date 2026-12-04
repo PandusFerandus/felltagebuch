@@ -9,6 +9,9 @@ export const colors = {
   border: '#B5CCB9',
   card: '#FFFFFF',
   onPrimary: '#FFFFFF',
+  /** Erinnerungen: Petrol */
+  reminder: '#0E6B77',
+  reminderLight: '#D4ECEF',
 } as const;
 
 export const categoryColors = {

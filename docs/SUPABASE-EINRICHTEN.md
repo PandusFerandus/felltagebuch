@@ -97,3 +97,11 @@ Für Chip-Nummer, Fütterung, Krankheiten und Halter*innen braucht die Datenbank
 
 Ältere App-Versionen (z. B. eine schon installierte Testversion) funktionieren danach weiter.
 
+## Teil G – Update: Erinnerungen (einmalig)
+
+Damit Erinnerungen auch mit anderen geteilt und auf mehreren Geräten abgeglichen werden, braucht die Datenbank eine neue Tabelle. Ohne dieses Update funktionieren Erinnerungen trotzdem auf dem Gerät; sie werden dann übertragen, sobald das Update da ist.
+
+1. Öffne auf GitHub die Datei `supabase/migrations/20261204000000_erinnerungen.sql` und kopiere den ganzen Inhalt („Copy raw file“).
+2. Supabase → links **SQL Editor** → **+** (neue Abfrage) → einfügen → **Run**.
+3. Es sollte „Success. No rows returned“ erscheinen.
+

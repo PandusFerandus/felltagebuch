@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BellIcon } from '@/components/icons';
 import { MonthNav } from '@/components/month-nav';
 import { PrimaryButton, ScreenHeader, StatusMessage } from '@/components/ui';
 import { useAppData } from '@/data/app-data';
@@ -10,6 +11,7 @@ import { catalogFor, categoriesOf, itemLines } from '@/data/catalog';
 import { isDateKey, longDate } from '@/data/dates';
 import { formatWeight } from '@/data/entry-logic';
 import { availableMonths, defaultDayForMonth, monthGrid, monthOf } from '@/data/month-logic';
+import { reminderDays, remindersOn, reminderTitle } from '@/data/reminders';
 import type { DateKey } from '@/data/types';
 import { useToday } from '@/data/use-today';
 import { colors, fonts, radius } from '@/theme';
@@ -18,7 +20,7 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 export default function CalendarScreen() {
   const { tag } = useLocalSearchParams<{ tag?: string }>();
-  const { loading, activeDog, entries, flash, setFlash } = useAppData();
+  const { loading, activeDog, entries, reminders, flash, setFlash } = useAppData();
   const today = useToday();
   const [day, setDay] = useState<DateKey>(() => (typeof tag === 'string' && isDateKey(tag) ? tag : today));
   const months = useMemo(() => availableMonths(today, Object.keys(entries)), [today, entries]);
@@ -31,6 +33,8 @@ export default function CalendarScreen() {
 
   const month = monthOf(day);
   const { blanks, days } = monthGrid(month);
+  const bells = reminderDays(reminders, days[0], days[days.length - 1]);
+  const dayReminders = remindersOn(reminders, day);
   const entry = entries[day];
   const future = day > today;
   const lines = entry ? itemLines(activeDog.species, entry.items) : [];
@@ -72,11 +76,12 @@ export default function CalendarScreen() {
                 const selected = d === day;
                 const bg = x ? colors.surfaceLight : '#F5F8F4';
                 const dots = x ? categoriesOf(activeDog.species, x.items) : [];
+                const bell = bells.has(d);
                 return (
                   <View key={d} style={styles.cell}>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`${d === today ? 'Heute, ' : ''}${longDate(d, today)}, ${x ? 'mit Eintrag' : 'ohne Eintrag'}`}
+                      accessibilityLabel={`${d === today ? 'Heute, ' : ''}${longDate(d, today)}, ${x ? 'mit Eintrag' : 'ohne Eintrag'}${bell ? ', mit Erinnerung' : ''}`}
                       aria-selected={selected}
                       onPress={() => {
                         setDay(d);
@@ -85,6 +90,7 @@ export default function CalendarScreen() {
                       style={[styles.day, { backgroundColor: bg, borderColor: selected ? colors.primary : d === today ? colors.border : bg }]}>
                       <Text style={[styles.dayNum, d > today && styles.future]}>{Number(d.slice(8))}</Text>
                       <View style={styles.dots}>
+                        {bell && <BellIcon size={10} />}
                         {dots.map((c) => (
                           <View key={c.id} style={[styles.dot, { backgroundColor: c.color }]} />
                         ))}
@@ -104,6 +110,10 @@ export default function CalendarScreen() {
               <Text style={styles.legendText}>{c.short}</Text>
             </View>
           ))}
+          <View style={styles.legendItem}>
+            <BellIcon size={12} />
+            <Text style={styles.legendText}>Erinnerung</Text>
+          </View>
         </View>
 
         {flash != null && <StatusMessage>{flash}</StatusMessage>}
@@ -112,6 +122,21 @@ export default function CalendarScreen() {
           <Text accessibilityRole="header" style={styles.detailTitle}>
             {d2(day, today)}
           </Text>
+          {dayReminders.map(({ reminder, done }) => (
+            <Pressable
+              key={reminder.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Erinnerung: ${reminderTitle(reminder)}${done ? ', erledigt' : ''}. Bearbeiten`}
+              onPress={() => router.push({ pathname: '/erinnerung', params: { id: reminder.id } })}
+              style={styles.reminderLine}>
+              <BellIcon size={16} />
+              <Text style={styles.reminderText}>
+                {reminderTitle(reminder)}
+                {reminder.note ? ` (${reminder.note})` : ''}
+                {done ? ' – erledigt' : ''}
+              </Text>
+            </Pressable>
+          ))}
           {lines.map((l) => (
             <Text key={l} style={styles.detailLine}>
               {l}
@@ -144,7 +169,7 @@ const styles = StyleSheet.create({
   day: { height: 48, borderRadius: 12, borderWidth: 3, alignItems: 'center', justifyContent: 'center', gap: 3 },
   dayNum: { fontFamily: fonts.extraBold, fontSize: 14, color: colors.text },
   future: { color: '#5F7066' },
-  dots: { flexDirection: 'row', gap: 2, height: 6 },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 10 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -154,4 +179,6 @@ const styles = StyleSheet.create({
   detailTitle: { fontFamily: fonts.extraBold, fontSize: 17, color: colors.text },
   detailLine: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   detailButton: { marginTop: 6 },
+  reminderLine: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
+  reminderText: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.reminder },
 });

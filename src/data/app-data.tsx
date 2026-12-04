@@ -10,7 +10,8 @@ import type { Draft } from './entry-logic';
 import { prepareEntry } from './entry-logic';
 import type { Invite } from './remote';
 import * as server from './remote-supabase';
-import type { LocalStore } from './storage';
+import { doneEntryChange, withDone, type Reminder } from './reminders';
+import type { LocalStore, ReminderInput } from './storage';
 import { enqueue, enqueueEverything, readOutbox, readSyncState, syncOnce, type Op } from './sync';
 import type { CategoryId, CustomItem, DateKey, DayEntry, Dog, SelectedItem } from './types';
 
@@ -34,6 +35,16 @@ type AppData = {
   /** Tageseinträge des ausgewählten Hundes */
   entries: Record<DateKey, DayEntry>;
   customItems: CustomItem[];
+  /** Erinnerungen des ausgewählten Hundes */
+  reminders: Reminder[];
+  /** Erinnerung anlegen (ohne id) oder ändern */
+  saveReminder(input: ReminderInput): Promise<Reminder>;
+  deleteReminder(id: string): Promise<void>;
+  /**
+   * Termin erledigt: wird bei der Erinnerung vermerkt und in den heutigen Tag eingetragen
+   * (als Ereignis, z. B. Impfung, oder als Zeile in den Notizen).
+   */
+  completeReminder(reminder: Reminder, occurrence: DateKey, today: DateKey): Promise<void>;
   createDog(name: string): Promise<Dog>;
   selectDog(id: string): Promise<void>;
   /**
@@ -90,6 +101,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
   const [activeDogId, setActiveDogId] = useState<string | null>(null);
   const [entries, setEntries] = useState<Record<DateKey, DayEntry>>({});
   const [customItems, setCustomItems] = useState<CustomItem[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
   const [flash, setFlash] = useState<string | null>(null);
   const [sync, setSync] = useState<SyncInfo>({ syncing: false, pending: 0, lastSyncAt: null, offline: false });
   const [notices, setNotices] = useState<string[]>([]);
@@ -115,9 +127,11 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     const wanted = activeRef.current ?? settings.activeDogId;
     const active = loadedDogs.find((d) => d.id === wanted) ?? loadedDogs[0] ?? null;
     const loadedEntries = active ? await store.listEntries(active.id) : {};
+    const loadedReminders = active ? await store.listReminders(active.id) : [];
     setDogs(loadedDogs);
     setActiveDogId(active?.id ?? null);
     setEntries(loadedEntries);
+    setReminders(loadedReminders);
     setCustomItems(custom);
     setSync((s) => ({ ...s, pending: outbox.length, lastSyncAt: syncState.lastSyncAt }));
   }, [store]);
@@ -265,8 +279,10 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     async (id: string) => {
       await store.setActiveDog(id);
       const loadedEntries = await store.listEntries(id);
+      const loadedReminders = await store.listReminders(id);
       setActiveDogId(id);
       setEntries(loadedEntries);
+      setReminders(loadedReminders);
     },
     [store],
   );
@@ -282,6 +298,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
       await store.setActiveDog(dog.id);
       setActiveDogId(dog.id);
       setEntries({});
+      setReminders([]);
       await markChanged([{ kind: 'dog', id: dog.id }]);
       return dog;
     },
@@ -324,6 +341,48 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     [store, markChanged],
   );
 
+  const saveReminder = useCallback<AppData['saveReminder']>(
+    async (input) => {
+      const saved = await store.saveReminder(input);
+      setReminders((prev) => (saved.dogId === activeRef.current ? [...prev.filter((r) => r.id !== saved.id), saved] : prev));
+      await markChanged([{ kind: 'reminder', id: saved.id }]);
+      return saved;
+    },
+    [store, markChanged],
+  );
+
+  const deleteReminder = useCallback<AppData['deleteReminder']>(
+    async (id) => {
+      await store.deleteReminder(id);
+      setReminders((prev) => prev.filter((r) => r.id !== id));
+      await markChanged([{ kind: 'reminder', id }]);
+    },
+    [store, markChanged],
+  );
+
+  const completeReminder = useCallback<AppData['completeReminder']>(
+    async (reminder, occurrence, today) => {
+      const saved = await store.saveReminder({ ...reminder, done: withDone(reminder, occurrence) });
+      setReminders((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
+      // In den heutigen Tag eintragen (vorhandene Angaben bleiben erhalten)
+      const current = (await store.listEntries(reminder.dogId))[today];
+      const items = current?.items ?? [];
+      const note = current?.note ?? '';
+      const change = doneEntryChange(reminder);
+      const next =
+        'item' in change
+          ? { items: items.some((i) => i.category === change.item.category && i.label === change.item.label) ? items : [...items, change.item], note }
+          : { items, note: note.includes(change.noteLine) ? note : [note.trim(), change.noteLine].filter(Boolean).join('\n') };
+      const entry = await store.saveEntry(reminder.dogId, today, { ...next, weightKg: current?.weightKg ?? null });
+      if (reminder.dogId === activeRef.current) setEntries((prev) => ({ ...prev, [today]: entry }));
+      await markChanged([
+        { kind: 'reminder', id: saved.id },
+        { kind: 'entry', dogId: reminder.dogId, date: today, at: entry.updatedAt },
+      ]);
+    },
+    [store, markChanged],
+  );
+
   const updateDog = useCallback<AppData['updateDog']>(
     async (id, changes) => {
       const updated = await store.updateDog(id, changes);
@@ -339,6 +398,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     setActiveDogId(null);
     setEntries({});
     setCustomItems([]);
+    setReminders([]);
     setFlash(null);
     setNotices([]);
     setInvites([]);
@@ -513,6 +573,10 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
       activeDog: dogs.find((d) => d.id === activeDogId) ?? null,
       entries,
       customItems,
+      reminders,
+      saveReminder,
+      deleteReminder,
+      completeReminder,
       createDog,
       selectDog,
       saveDay,
@@ -542,7 +606,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     }),
     [
       loading, error, mode, account, waitingForFirstSync, guestDataQuestion, dogs, activeDogId, entries, customItems,
-      createDog, selectDog, saveDay, addCustomItem, updateDog, deleteAllData, flash, startGuest, signIn, signUp, verifyCode,
+      reminders, saveReminder, deleteReminder, completeReminder, createDog, selectDog, saveDay, addCustomItem, updateDog, deleteAllData, flash, startGuest, signIn, signUp, verifyCode,
       resendCode, requestPasswordReset, setNewPassword, answerGuestData, signOut, deleteAccount, sync, runSync, notices,
       invites, refreshInvites, acceptInvite, declineInvite,
     ],

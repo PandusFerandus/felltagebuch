@@ -4,12 +4,15 @@
 
 import { emptyDetails, normalizeDetails } from './dog-details';
 import { findExistingItem } from './entry-logic';
+import { normalizeReminder, type Reminder } from './reminders';
 import type { AppSettings, CategoryId, CustomItem, DateKey, DayEntry, Dog, SelectedItem, Species } from './types';
 
 
 function withDetails(d: Dog): Dog {
   return { ...d, details: normalizeDetails(d.details) };
 }
+
+export type ReminderInput = Omit<Reminder, 'id' | 'createdAt' | 'updatedAt' | 'deleted'> & { id?: string };
 
 export interface DataStore {
   listDogs(): Promise<Dog[]>;
@@ -28,6 +31,13 @@ export interface DataStore {
    * wird nichts angelegt und der vorhandene Punkt zurückgegeben.
    */
   addCustomItem(input: { species?: Species; category: CategoryId; label: string }): Promise<{ item: SelectedItem; existed: boolean }>;
+
+  /** Erinnerungen eines Hundes (ohne gelöschte) */
+  listReminders(dogId: string): Promise<Reminder[]>;
+  /** Legt eine Erinnerung an (ohne id) oder ändert sie. */
+  saveReminder(input: ReminderInput): Promise<Reminder>;
+  /** Löscht eine Erinnerung (bleibt als Löschvermerk für den Abgleich). */
+  deleteReminder(id: string): Promise<void>;
 
   getSettings(): Promise<AppSettings>;
   setActiveDog(id: string | null): Promise<void>;
@@ -48,6 +58,10 @@ export interface LocalStore extends DataStore {
   putEntry(entry: DayEntry): Promise<void>;
   removeEntryLocally(dogId: string, date: DateKey): Promise<void>;
   setCustomItems(items: CustomItem[]): Promise<void>;
+  /** Alle Erinnerungen aller Hunde, auch gelöschte */
+  listAllReminders(): Promise<Reminder[]>;
+  /** Erinnerung unverändert speichern (z. B. vom Server übernommen) */
+  putReminder(reminder: Reminder): Promise<void>;
   setMode(mode: AppSettings['mode']): Promise<void>;
   readJson<T>(name: string, fallback: T): Promise<T>;
   writeJson(name: string, value: unknown): Promise<void>;
@@ -67,6 +81,7 @@ const KEYS = {
   customItems: `${PREFIX}customItems`,
   settings: `${PREFIX}settings`,
   entries: (dogId: string) => `${PREFIX}entries:${dogId}`,
+  reminders: `${PREFIX}reminders`,
 };
 
 const DEFAULT_SETTINGS: AppSettings = { activeDogId: null };
@@ -87,6 +102,9 @@ export function createLocalStore(
     }
   }
   const write = (key: string, value: unknown) => kv.setItem(key, JSON.stringify(value));
+  async function allReminders(): Promise<Reminder[]> {
+    return (await read<Reminder[]>(KEYS.reminders, [])).map(normalizeReminder);
+  }
 
   return {
     async listDogs() {
@@ -190,6 +208,41 @@ export function createLocalStore(
       const dogs = await read<Dog[]>(KEYS.dogs, []);
       await write(KEYS.dogs, dogs.filter((d) => d.id !== id));
       await kv.removeItem(KEYS.entries(id));
+      await write(KEYS.reminders, (await allReminders()).filter((r) => r.dogId !== id));
+    },
+
+    async listReminders(dogId) {
+      return (await allReminders()).filter((r) => r.dogId === dogId && !r.deleted);
+    },
+
+    async saveReminder(input) {
+      const all = await allReminders();
+      const existing = input.id ? all.find((r) => r.id === input.id) : undefined;
+      const time = now();
+      const saved = normalizeReminder({
+        ...input,
+        id: existing?.id ?? input.id ?? deps.newId(),
+        deleted: false,
+        createdAt: existing?.createdAt ?? time,
+        updatedAt: time,
+      });
+      await write(KEYS.reminders, [...all.filter((r) => r.id !== saved.id), saved]);
+      return saved;
+    },
+
+    async deleteReminder(id) {
+      const all = await allReminders();
+      await write(
+        KEYS.reminders,
+        all.map((r) => (r.id === id ? { ...r, deleted: true, updatedAt: now() } : r)),
+      );
+    },
+
+    listAllReminders: () => allReminders(),
+
+    async putReminder(reminder) {
+      const all = await allReminders();
+      await write(KEYS.reminders, [...all.filter((r) => r.id !== reminder.id), normalizeReminder(reminder)]);
     },
 
     async putEntry(entry) {
