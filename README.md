@@ -1,6 +1,6 @@
 # Felltagebuch
 
-Dein Hundetagebuch. Bauanleitung: siehe `CLAUDE.md`.
+Bauanleitung: siehe `CLAUDE.md`.
 
 Web-Vorschau: https://pandusferandus.github.io/felltagebuch/
 

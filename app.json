@@ -65,7 +65,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Dein Hundetagebuch: Symptome, Gewicht und Termine deines Hundes antippen und den Verlauf sehen.",
+    "description": "Symptome, Gewicht und Termine deines Hundes antippen und den Verlauf sehen.",
     "extra": {
       "router": {
         "asyncRoutes": {

@@ -64,7 +64,6 @@ export default function LoginScreen() {
               <Text accessibilityRole="header" style={styles.title}>
                 Felltagebuch
               </Text>
-              <Text style={styles.subtitle}>dein Hundetagebuch</Text>
             </View>
           )}
 
@@ -148,7 +147,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   title: { fontFamily: fonts.extraBold, fontSize: 30, color: colors.text },
-  subtitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.textMuted },
   heading: { fontFamily: fonts.extraBold, fontSize: 20, color: colors.text },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontFamily: fonts.bold, fontSize: 15, color: colors.primary, textDecorationLine: 'underline' },

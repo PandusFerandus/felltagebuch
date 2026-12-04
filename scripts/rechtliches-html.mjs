@@ -49,7 +49,7 @@ for (const [id] of nav) {
   nav { color: #4F6356; font-size: 15px; }
 </style></head>
 <body><main>
-<div class="brand">Felltagebuch – dein Hundetagebuch</div>
+<div class="brand">Felltagebuch</div>
 <h1>${esc(page.titel)}</h1>
 <nav>${links}</nav>
 ${body}

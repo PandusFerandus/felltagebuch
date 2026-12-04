@@ -89,7 +89,7 @@ Auf dem iPhone testet man am einfachsten über **TestFlight** (kostenlose App vo
 
 Neue private Entwicklerkonten müssen die App erst **14 Tage lang mit mindestens 12 Testerinnen und Testern** in einem geschlossenen Test haben, bevor sie öffentlich werden darf. Plane dafür Familie, Freunde, Hundeschule, Tierarzt-Wartezimmer-Bekanntschaften ein. Alle brauchen ein Google-Konto und ein Android-Handy und müssen 14 Tage lang angemeldet bleiben (App einfach installiert lassen).
 
-1. Play Console → **App erstellen**: Name „Felltagebuch – Hundetagebuch“, Sprache Deutsch, App, kostenlos.
+1. Play Console → **App erstellen**: Name „Felltagebuch“, Sprache Deutsch, App, kostenlos.
 2. Im Codespace die Store-Version bauen und hochladen:
    ```
    npx eas-cli@latest build --platform android --profile production
