@@ -115,7 +115,7 @@ function ReminderForm({ dogId, existing, start, today }: { dogId: string; existi
         startDate: parsed.value,
         done: existing?.done ?? [],
       });
-      let note = '';
+      let extra = '';
       if (calendarSupported && (inCalendar || linked)) {
         try {
           if (inCalendar && calendarId) {
@@ -124,10 +124,10 @@ function ReminderForm({ dogId, existing, start, today }: { dogId: string; existi
             await setReminderCalendar(saved.id, null);
           }
         } catch {
-          note = ' Der Kalendereintrag hat leider nicht geklappt.';
+          extra = ' Der Kalendereintrag hat leider nicht geklappt.';
         }
       }
-      setFlash(`Erinnerung gespeichert.${note}`);
+      setFlash(`Erinnerung gespeichert.${extra}`);
       goBack();
     } catch {
       setMsg('Das hat nicht geklappt. Bitte versuch es noch einmal.');
