@@ -34,4 +34,17 @@ describe('Rechtliche Seiten', () => {
     }
     expect(legalData.anbieter.email).toContain('@');
   });
+
+  it('zeigt die Telefonnummer nur, wenn eine eingetragen ist', () => {
+    const page = { titel: 'Impressum', abschnitte: [{ titel: 'Kontakt', absaetze: ['E-Mail: {email}', '{telefon}'] }] };
+    const withPage = (telefon?: string) =>
+      buildPage({ ...raw, anbieter: { ...raw.anbieter, telefon }, seiten: { ...raw.seiten, impressum: page } }, 'impressum').sections[0].blocks;
+    expect(withPage(undefined)).toEqual([{ kind: 'text', text: 'E-Mail: test@example.org' }]);
+    expect(withPage('  ')).toHaveLength(1);
+    expect(withPage('0221 123')[1]).toEqual({ kind: 'text', text: 'Telefon: 0221 123' });
+  });
+
+  it('das echte Impressum enthält keine Platzhalter mehr', () => {
+    expect(JSON.stringify(legalPage('impressum'))).not.toMatch(/\[|\]/);
+  });
 });
