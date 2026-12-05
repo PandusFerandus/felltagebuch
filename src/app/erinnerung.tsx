@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SelectField } from '@/components/select-field';
@@ -17,8 +17,10 @@ import {
   type ReminderKind,
   type RepeatUnit,
 } from '@/data/reminders';
+import { buildIcs } from '@/data/reminder-outputs';
 import type { DateKey } from '@/data/types';
 import { useToday } from '@/data/use-today';
+import { calendarSupported, downloadIcs, writableCalendars, type DeviceCalendar } from '@/lib/device-calendar';
 import { colors, fonts } from '@/theme';
 
 /** Auswahl "Wie oft?" – "…N" bedeutet: Anzahl selbst wählen */
@@ -48,7 +50,11 @@ export default function ReminderScreen() {
 }
 
 function ReminderForm({ dogId, existing, start, today }: { dogId: string; existing?: Reminder; start: DateKey; today: DateKey }) {
-  const { saveReminder, deleteReminder, setFlash } = useAppData();
+  const { saveReminder, deleteReminder, setFlash, deviceOptions, setReminderCalendar, dogs } = useAppData();
+  const linked = existing ? deviceOptions.calendarLinks[existing.id] : undefined;
+  const [inCalendar, setInCalendar] = useState(!!linked);
+  const [calendars, setCalendars] = useState<DeviceCalendar[] | null>(null);
+  const [calendarId, setCalendarId] = useState<string | null>(linked?.calendarId ?? deviceOptions.calendarId);
   const [kind, setKind] = useState<ReminderKind>(existing?.kind ?? 'vaccination');
   const [customLabel, setCustomLabel] = useState(existing?.customLabel ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
@@ -58,6 +64,29 @@ function ReminderForm({ dogId, existing, start, today }: { dogId: string; existi
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!inCalendar || calendars || !calendarSupported) return;
+    let cancelled = false;
+    void writableCalendars().then((list) => {
+      if (cancelled) return;
+      if (list === 'denied') {
+        setInCalendar(false);
+        setMsg('Felltagebuch darf nicht auf deinen Kalender zugreifen. Du kannst das in den Einstellungen deines Handys erlauben.');
+        return;
+      }
+      if (list.length === 0) {
+        setInCalendar(false);
+        setMsg('Auf diesem Handy wurde kein Kalender gefunden, in den die App schreiben darf.');
+        return;
+      }
+      setCalendars(list);
+      setCalendarId((cur) => (cur && list.some((c) => c.id === cur) ? cur : list[0].id));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [inCalendar, calendars]);
 
   const unit: RepeatUnit = choice === 'once' ? 'once' : choice.startsWith('week') ? 'week' : choice.startsWith('month') ? 'month' : 'year';
   const every = choice.endsWith('N') ? count : 1;
@@ -75,7 +104,7 @@ function ReminderForm({ dogId, existing, start, today }: { dogId: string; existi
     if (!parsed.ok) return setMsg(parsed.message);
     setBusy(true);
     try {
-      await saveReminder({
+      const saved = await saveReminder({
         id: existing?.id,
         dogId,
         kind,
@@ -86,7 +115,19 @@ function ReminderForm({ dogId, existing, start, today }: { dogId: string; existi
         startDate: parsed.value,
         done: existing?.done ?? [],
       });
-      setFlash('Erinnerung gespeichert.');
+      let extra = '';
+      if (calendarSupported && (inCalendar || linked)) {
+        try {
+          if (inCalendar && calendarId) {
+            if (!linked || linked.calendarId !== calendarId) await setReminderCalendar(saved.id, calendarId);
+          } else if (!inCalendar && linked) {
+            await setReminderCalendar(saved.id, null);
+          }
+        } catch {
+          extra = ' Der Kalendereintrag hat leider nicht geklappt.';
+        }
+      }
+      setFlash(`Erinnerung gespeichert.${extra}`);
       goBack();
     } catch {
       setMsg('Das hat nicht geklappt. Bitte versuch es noch einmal.');
@@ -182,6 +223,49 @@ function ReminderForm({ dogId, existing, start, today }: { dogId: string; existi
             </Text>
           )}
 
+          {calendarSupported ? (
+            <View style={styles.calendarBox}>
+              <View style={styles.switchRow}>
+                <Text style={styles.switchLabel}>In meinen Kalender eintragen</Text>
+                <Switch
+                  accessibilityLabel="In meinen Kalender eintragen"
+                  value={inCalendar}
+                  onValueChange={(v) => {
+                    setInCalendar(v);
+                    touch();
+                  }}
+                  trackColor={{ true: colors.primary, false: colors.border }}
+                  thumbColor={colors.card}
+                />
+              </View>
+              {inCalendar && calendars && calendars.length > 1 && calendarId && (
+                <SelectField
+                  label="In welchen Kalender?"
+                  value={calendarId}
+                  options={calendars.map((c) => ({ value: c.id, label: c.account && c.account !== c.title ? `${c.title} (${c.account})` : c.title }))}
+                  onChange={(v) => {
+                    setCalendarId(v);
+                    touch();
+                  }}
+                />
+              )}
+              <Text style={styles.hint}>
+                Der Termin erscheint in deinem Handy-Kalender (z. B. iCloud, Google oder Outlook) und wird mitgeändert, wenn du die Erinnerung
+                änderst oder löschst. Gilt nur für dieses Handy.
+              </Text>
+            </View>
+          ) : (
+            existing && (
+              <SecondaryButton
+                label="Als Kalenderdatei herunterladen"
+                onPress={() => {
+                  const dogName = dogs.find((d) => d.id === existing.dogId)?.name ?? '';
+                  downloadIcs(`felltagebuch-${existing.id.slice(0, 8)}.ics`, buildIcs([{ reminder: existing, dogName }], new Date()));
+                }}
+              />
+            )
+          )}
+
           {msg != null && <StatusMessage>{msg}</StatusMessage>}
           <PrimaryButton label="Erinnerung speichern" onPress={save} disabled={busy} />
 
@@ -220,6 +304,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { gap: 14, paddingHorizontal: 16, paddingBottom: 32 },
   preview: { fontFamily: fonts.medium, fontSize: 14, color: colors.reminder },
+  calendarBox: { gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 14 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+  switchLabel: { flex: 1, fontFamily: fonts.extraBold, fontSize: 15, color: colors.text },
+  hint: { fontFamily: fonts.medium, fontSize: 13, color: colors.textMuted },
   confirmText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   stepperValue: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: 16, color: colors.text },

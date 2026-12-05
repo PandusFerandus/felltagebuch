@@ -1,0 +1,34 @@
+# Installiert neue Bibliotheken passend zur Expo-Version und speichert package.json
+# und package-lock.json zurück in den Branch. Läuft nur, wenn die Commit-Nachricht
+# "[abhaengigkeiten]" enthält. Die Pakete stehen in .github/neue-pakete.txt.
+name: Abhängigkeiten
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  installieren:
+    if: contains(github.event.head_commit.message, '[abhaengigkeiten]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Neue Pakete installieren
+        run: |
+          PAKETE=$( [ -f .github/neue-pakete.txt ] && grep -v '^#' .github/neue-pakete.txt | xargs )
+          if [ -n "$PAKETE" ]; then npx expo install $PAKETE; fi
+          npx expo install --fix
+      - name: Zurückspeichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Bibliotheken installiert" || echo "nichts zu tun"
+          git push
