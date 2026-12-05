@@ -1,11 +1,12 @@
 {
-  "_hinweis": "Hier stehen Impressum, Datenschutzerklärung und die Seite zum Löschen des Kontos. Deine Angaben trägst du nur unter 'anbieter' ein. Text in eckigen Klammern [ ... ] ist ein Platzhalter. 'zusatz' ist für eine c/o-Angabe (z. B. 'c/o Impressumservice XY'); sonst leer lassen.",
+  "_hinweis": "Hier stehen Impressum, Datenschutzerklärung und die Seite zum Löschen des Kontos. Deine Angaben trägst du nur unter 'anbieter' ein. Text in eckigen Klammern [ ... ] ist ein Platzhalter. 'zusatz' ist für eine c/o-Angabe (z. B. 'c/o Impressumservice XY'); sonst leer lassen. 'telefon' ist freiwillig; leer lassen, wenn keine Telefonnummer angezeigt werden soll.",
   "anbieter": {
-    "name": "[Vorname Nachname]",
-    "zusatz": "",
-    "strasse": "[Straße Hausnummer]",
-    "ort": "[PLZ Ort]",
-    "email": "felltagebuch@gmail.com"
+    "name": "Annalena Bonsels",
+    "zusatz": "c/o Impressumservice Dein-Impressum",
+    "strasse": "Stettiner Str. 41",
+    "ort": "35410 Hungen",
+    "email": "felltagebuch@gmail.com",
+    "telefon": ""
   },
   "stand": "November 2026",
   "seiten": {
@@ -13,7 +14,7 @@
       "titel": "Impressum",
       "abschnitte": [
         { "titel": "Angaben gemäß § 5 DDG", "absaetze": ["{anbieter}"] },
-        { "titel": "Kontakt", "absaetze": ["E-Mail: {email}"] },
+        { "titel": "Kontakt", "absaetze": ["E-Mail: {email}", "{telefon}"] },
         {
           "titel": "Über Felltagebuch",
           "absaetze": ["Felltagebuch ist ein kostenloses, privates Projekt ohne Werbung und ohne Gewinnabsicht."]
