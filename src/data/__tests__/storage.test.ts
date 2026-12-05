@@ -61,6 +61,15 @@ describe('Speicher-Schicht', () => {
     expect(await store.listAllReminders()).toEqual([]);
   });
 
+  it('Geräte-Einstellungen bleiben beim Löschen aller Daten erhalten', async () => {
+    expect((await store.getDeviceOptions()).notifyTime).toBe('09:00');
+    await store.setDeviceOptions({ notifyDayOf: true, notifyTime: '18:30' });
+    await store.clearAll();
+    const o = await store.getDeviceOptions();
+    expect(o.notifyDayOf).toBe(true);
+    expect(o.notifyTime).toBe('18:30');
+  });
+
   it('legt einen Hund mit Namen an', async () => {
     const dog = await store.createDog({ name: '  Bella ' });
     expect(dog.name).toBe('Bella');

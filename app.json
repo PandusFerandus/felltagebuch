@@ -58,6 +58,20 @@
           "cameraPermission": "Felltagebuch braucht die Kamera, damit du ein Profilbild für deinen Hund aufnehmen kannst.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Felltagebuch trägt deine Erinnerungen auf Wunsch als Termine in deinen Kalender ein."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#2F6B45",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - name: Neue Pakete installieren
         run: |
-          PAKETE=$(grep -v '^#' .github/neue-pakete.txt | xargs)
+          PAKETE=$( [ -f .github/neue-pakete.txt ] && grep -v '^#' .github/neue-pakete.txt | xargs )
           if [ -n "$PAKETE" ]; then npx expo install $PAKETE; fi
           npx expo install --fix
       - name: Zurückspeichern

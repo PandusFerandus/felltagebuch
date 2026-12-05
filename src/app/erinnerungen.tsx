@@ -36,7 +36,7 @@ export default function RemindersScreen() {
       <ScreenHeader title="Erinnerungen" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.intro}>
-          Erinnerungen für {activeDog.name} erscheinen am fälligen Tag auf der Startseite und als Glocke im Kalender.
+          Erinnerungen für {activeDog.name} erscheinen am fälligen Tag auf der Startseite und als Glocke im Kalender. Benachrichtigungen aufs Handy stellst du unter Einstellungen → Benachrichtigungen ein.
         </Text>
         {flash != null && <StatusMessage>{flash}</StatusMessage>}
         {list.length === 0 && <Text style={styles.empty}>Noch keine Erinnerungen.</Text>}

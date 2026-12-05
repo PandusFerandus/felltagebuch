@@ -3,6 +3,7 @@
 // In Etappe 2 kommt eine zweite Umsetzung dazu, die mit dem Server abgleicht.
 
 import { emptyDetails, normalizeDetails } from './dog-details';
+import { normalizeDeviceOptions, type DeviceOptions } from './device-options';
 import { findExistingItem } from './entry-logic';
 import { normalizeReminder, type Reminder } from './reminders';
 import type { AppSettings, CategoryId, CustomItem, DateKey, DayEntry, Dog, SelectedItem, Species } from './types';
@@ -62,6 +63,9 @@ export interface LocalStore extends DataStore {
   listAllReminders(): Promise<Reminder[]>;
   /** Erinnerung unverändert speichern (z. B. vom Server übernommen) */
   putReminder(reminder: Reminder): Promise<void>;
+  /** Einstellungen nur für dieses Gerät (Benachrichtigungen, Kalender); bleiben beim Abmelden erhalten */
+  getDeviceOptions(): Promise<DeviceOptions>;
+  setDeviceOptions(changes: Partial<DeviceOptions>): Promise<DeviceOptions>;
   setMode(mode: AppSettings['mode']): Promise<void>;
   readJson<T>(name: string, fallback: T): Promise<T>;
   writeJson(name: string, value: unknown): Promise<void>;
@@ -82,6 +86,8 @@ const KEYS = {
   settings: `${PREFIX}settings`,
   entries: (dogId: string) => `${PREFIX}entries:${dogId}`,
   reminders: `${PREFIX}reminders`,
+  // Absichtlich ohne PREFIX: "Alle Daten löschen" und Abmelden sollen diese Geräte-Einstellungen nicht löschen.
+  device: 'felltagebuch-geraet:v1:optionen',
 };
 
 const DEFAULT_SETTINGS: AppSettings = { activeDogId: null };
@@ -239,6 +245,16 @@ export function createLocalStore(
     },
 
     listAllReminders: () => allReminders(),
+
+    async getDeviceOptions() {
+      return normalizeDeviceOptions(await read<unknown>(KEYS.device, {}));
+    },
+
+    async setDeviceOptions(changes) {
+      const next = normalizeDeviceOptions({ ...normalizeDeviceOptions(await read<unknown>(KEYS.device, {})), ...changes });
+      await write(KEYS.device, next);
+      return next;
+    },
 
     async putReminder(reminder) {
       const all = await allReminders();

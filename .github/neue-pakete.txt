@@ -1,3 +1,0 @@
-# Eine Zeile je Paket, wird von .github/workflows/abhaengigkeiten.yml installiert
-expo-calendar
-expo-notifications
