@@ -27,7 +27,7 @@ describe('Kalender', () => {
     expect(ics).toContain('DTEND;VALUE=DATE:20261211\r\n');
     expect(ics).toContain('RRULE:FREQ=WEEKLY;INTERVAL=2\r\n');
     expect(ics).toContain('SUMMARY:Impfung (Panda)\r\n');
-    expect(ics).toContain('DESCRIPTION:a\\, b\; c\\nEingetragen von Felltagebuch\r\n');
+    expect(ics).toContain('DESCRIPTION:a\\, b\\; c\\nEingetragen von Felltagebuch\r\n');
     expect(ics).toContain('DTSTAMP:20261205T100000Z');
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
