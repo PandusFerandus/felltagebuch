@@ -45,6 +45,7 @@ describe('Rechtliche Seiten', () => {
   });
 
   it('das echte Impressum enthält keine Platzhalter mehr', () => {
-    expect(JSON.stringify(legalPage('impressum'))).not.toMatch(/\[|\]/);
+    const texts = legalPage('impressum').sections.flatMap((sec) => sec.blocks.flatMap((b) => (b.kind === 'address' ? b.lines : [b.text])));
+    expect(texts.join('\n')).not.toMatch(/\[|\]/);
   });
 });
