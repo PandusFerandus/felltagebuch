@@ -5,7 +5,7 @@ import data from './rechtliches.json';
 
 export type LegalPageId = 'impressum' | 'datenschutz' | 'konto-loeschen';
 
-export type Provider = { name: string; zusatz: string; strasse: string; ort: string; email: string };
+export type Provider = { name: string; zusatz: string; strasse: string; ort: string; email: string; telefon?: string };
 
 export type LegalBlock = { kind: 'text'; text: string } | { kind: 'address'; lines: string[] };
 export type LegalSection = { title: string; blocks: LegalBlock[] };
@@ -18,7 +18,7 @@ export function addressLines(p: Provider): string[] {
   return [p.name, p.zusatz, p.strasse, p.ort].map((l) => l.trim()).filter(Boolean);
 }
 
-/** Setzt {email}, {stand} ein; ein Absatz "{anbieter}" wird zum Adressblock. */
+/** Setzt {email}, {stand} ein; ein Absatz "{anbieter}" wird zum Adressblock, "{telefon}" zur Telefonzeile (entfällt, wenn leer). */
 export function buildPage(raw: RawData, id: LegalPageId): LegalPage {
   const page = raw.seiten[id];
   const fill = (t: string) => t.replace(/\{email\}/g, raw.anbieter.email.trim()).replace(/\{stand\}/g, raw.stand);
@@ -26,7 +26,13 @@ export function buildPage(raw: RawData, id: LegalPageId): LegalPage {
     title: page.titel,
     sections: page.abschnitte.map((s) => ({
       title: s.titel,
-      blocks: s.absaetze.map((a): LegalBlock => (a.trim() === '{anbieter}' ? { kind: 'address', lines: addressLines(raw.anbieter) } : { kind: 'text', text: fill(a) })),
+      blocks: s.absaetze
+        .filter((a) => a.trim() !== '{telefon}' || !!raw.anbieter.telefon?.trim())
+        .map((a): LegalBlock => {
+          if (a.trim() === '{anbieter}') return { kind: 'address', lines: addressLines(raw.anbieter) };
+          if (a.trim() === '{telefon}') return { kind: 'text', text: `Telefon: ${raw.anbieter.telefon?.trim()}` };
+          return { kind: 'text', text: fill(a) };
+        }),
     })),
   };
 }

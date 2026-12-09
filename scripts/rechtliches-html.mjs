@@ -27,8 +27,16 @@ for (const [id] of nav) {
   const page = data.seiten[id];
   const body = page.abschnitte
     .map((s) => {
+      const phone = (a.telefon ?? '').trim();
       const paras = s.absaetze
-        .map((p) => (p.trim() === '{anbieter}' ? `<p>${address.map(esc).join('<br>')}</p>` : `<p>${linkMail(esc(fill(p)))}</p>`))
+        .filter((p) => p.trim() !== '{telefon}' || phone)
+        .map((p) =>
+          p.trim() === '{anbieter}'
+            ? `<p>${address.map(esc).join('<br>')}</p>`
+            : p.trim() === '{telefon}'
+              ? `<p>Telefon: ${esc(phone)}</p>`
+              : `<p>${linkMail(esc(fill(p)))}</p>`,
+        )
         .join('\n');
       return `<section><h2>${esc(s.titel)}</h2>\n${paras}</section>`;
     })
