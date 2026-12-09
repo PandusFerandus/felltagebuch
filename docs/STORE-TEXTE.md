@@ -41,6 +41,7 @@ SO EINFACH GEHT'S
 • Verlauf je Monat: Gewichtskurve und an wie vielen Tagen etwas aufgetreten ist
 • Termine für künftige Tage eintragen, z. B. Impfung oder Tierarzt
 • Erinnerungen für Impfung, Wurmkur, Medikamente & Co. – einmalig oder regelmäßig, mit „Erledigt“-Knopf
+• Auf Wunsch als Termin in deinem Kalender und als Mitteilung am Tag selbst oder 3 Tage vorher
 
 FÜR DEN TIERARZT
 • Monatsübersicht als PDF – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail

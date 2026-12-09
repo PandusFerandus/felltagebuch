@@ -2,14 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from 'react-native';
 
 import { accountsEnabled } from '@/config';
+import { calendarSupported, deleteCalendarEvent, saveCalendarEvent } from '@/lib/device-calendar';
+import { notificationsSupported, replaceScheduledNotifications } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 
 import { authMessage, isEmailNotConfirmed } from './auth-messages';
+import { toDateKey } from './dates';
+import { defaultDeviceOptions, type CalendarLink, type DeviceOptions } from './device-options';
 import { deviceStore } from './device-store';
 import type { Draft } from './entry-logic';
 import { prepareEntry } from './entry-logic';
 import type { Invite } from './remote';
 import * as server from './remote-supabase';
+import { calendarEventFor, eventHash, planNotifications } from './reminder-outputs';
 import { doneEntryChange, withDone, type Reminder } from './reminders';
 import type { LocalStore, ReminderInput } from './storage';
 import { enqueue, enqueueEverything, readOutbox, readSyncState, syncOnce, type Op } from './sync';
@@ -45,6 +50,14 @@ type AppData = {
    * (als Ereignis, z. B. Impfung, oder als Zeile in den Notizen).
    */
   completeReminder(reminder: Reminder, occurrence: DateKey, today: DateKey): Promise<void>;
+  /** Einstellungen nur für dieses Gerät: Benachrichtigungen und Kalender */
+  deviceOptions: DeviceOptions;
+  setDeviceOptions(changes: Partial<DeviceOptions>): Promise<void>;
+  /**
+   * Erinnerung in den Handy-Kalender eintragen (calendarId) oder wieder austragen (null).
+   * Gilt nur für dieses Gerät.
+   */
+  setReminderCalendar(reminderId: string, calendarId: string | null): Promise<void>;
   createDog(name: string): Promise<Dog>;
   selectDog(id: string): Promise<void>;
   /**
@@ -102,6 +115,9 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
   const [entries, setEntries] = useState<Record<DateKey, DayEntry>>({});
   const [customItems, setCustomItems] = useState<CustomItem[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [deviceOptions, setDeviceOptionsState] = useState<DeviceOptions>(defaultDeviceOptions);
+  const deviceOptionsRef = useRef(deviceOptions);
+  deviceOptionsRef.current = deviceOptions;
   const [flash, setFlash] = useState<string | null>(null);
   const [sync, setSync] = useState<SyncInfo>({ syncing: false, pending: 0, lastSyncAt: null, offline: false });
   const [notices, setNotices] = useState<string[]>([]);
@@ -219,6 +235,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     (async () => {
       try {
         const settings = await store.getSettings();
+        setDeviceOptionsState(await store.getDeviceOptions());
         await reloadLocal();
         const localDogs = await store.listDogs();
         const { data } = accountsEnabled ? await supabase.auth.getSession() : { data: { session: null } };
@@ -340,6 +357,79 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     },
     [store, markChanged],
   );
+
+  const setDeviceOptions = useCallback<AppData['setDeviceOptions']>(
+    async (changes) => {
+      setDeviceOptionsState(await store.setDeviceOptions(changes));
+    },
+    [store],
+  );
+
+  const setReminderCalendar = useCallback<AppData['setReminderCalendar']>(
+    async (reminderId, calendarId) => {
+      const links = { ...deviceOptionsRef.current.calendarLinks };
+      const existing = links[reminderId];
+      if (!calendarId) {
+        if (existing) await deleteCalendarEvent(existing.eventId);
+        delete links[reminderId];
+        setDeviceOptionsState(await store.setDeviceOptions({ calendarLinks: links }));
+        return;
+      }
+      const reminder = (await store.listAllReminders()).find((r) => r.id === reminderId);
+      const dog = (await store.listDogs()).find((d) => d.id === reminder?.dogId);
+      if (!reminder || !dog) return;
+      const details = calendarEventFor(reminder, dog.name);
+      if (existing && existing.calendarId !== calendarId) await deleteCalendarEvent(existing.eventId);
+      const keep = existing && existing.calendarId === calendarId ? existing.eventId : null;
+      const eventId = (await saveCalendarEvent(calendarId, keep, details)) ?? (await saveCalendarEvent(calendarId, null, details));
+      if (!eventId) throw new Error('Kalendereintrag fehlgeschlagen');
+      links[reminderId] = { eventId, calendarId, hash: eventHash(details) };
+      setDeviceOptionsState(await store.setDeviceOptions({ calendarLinks: links, calendarId }));
+    },
+    [store],
+  );
+
+  // Kalender-Termine und Benachrichtigungen an den aktuellen Stand anpassen
+  // (nach jeder Änderung, nach dem Abgleich mit dem Server und beim Start).
+  const outputsBusy = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    if (loading || (!calendarSupported && !notificationsSupported)) return;
+    const options = deviceOptions;
+    outputsBusy.current = outputsBusy.current.then(async () => {
+      try {
+        const all = await store.listAllReminders();
+        const allDogs = await store.listDogs();
+        const names = Object.fromEntries(allDogs.map((d) => [d.id, d.name]));
+        if (notificationsSupported) {
+          await replaceScheduledNotifications(planNotifications(all, names, options, new Date(), toDateKey(new Date())));
+        }
+        if (calendarSupported && Object.keys(options.calendarLinks).length > 0) {
+          const links: Record<string, CalendarLink> = { ...options.calendarLinks };
+          let changed = false;
+          for (const [id, link] of Object.entries(options.calendarLinks)) {
+            const r = all.find((x) => x.id === id);
+            if (!r || r.deleted || !(r.dogId in names)) {
+              await deleteCalendarEvent(link.eventId);
+              delete links[id];
+              changed = true;
+              continue;
+            }
+            const details = calendarEventFor(r, names[r.dogId]);
+            const hash = eventHash(details);
+            if (hash === link.hash) continue;
+            const eventId = await saveCalendarEvent(link.calendarId, link.eventId, details);
+            // Im Kalender von Hand gelöscht: Verknüpfung aufheben statt neu anzulegen
+            if (eventId) links[id] = { ...link, eventId, hash };
+            else delete links[id];
+            changed = true;
+          }
+          if (changed) setDeviceOptionsState(await store.setDeviceOptions({ calendarLinks: links }));
+        }
+      } catch {
+        // Kalender oder Benachrichtigungen nicht verfügbar – die App funktioniert trotzdem
+      }
+    });
+  }, [loading, store, dogs, reminders, deviceOptions]);
 
   const saveReminder = useCallback<AppData['saveReminder']>(
     async (input) => {
@@ -577,6 +667,9 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
       saveReminder,
       deleteReminder,
       completeReminder,
+      deviceOptions,
+      setDeviceOptions,
+      setReminderCalendar,
       createDog,
       selectDog,
       saveDay,
@@ -606,7 +699,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     }),
     [
       loading, error, mode, account, waitingForFirstSync, guestDataQuestion, dogs, activeDogId, entries, customItems,
-      reminders, saveReminder, deleteReminder, completeReminder, createDog, selectDog, saveDay, addCustomItem, updateDog, deleteAllData, flash, startGuest, signIn, signUp, verifyCode,
+      reminders, saveReminder, deleteReminder, completeReminder, deviceOptions, setDeviceOptions, setReminderCalendar, createDog, selectDog, saveDay, addCustomItem, updateDog, deleteAllData, flash, startGuest, signIn, signUp, verifyCode,
       resendCode, requestPasswordReset, setNewPassword, answerGuestData, signOut, deleteAccount, sync, runSync, notices,
       invites, refreshInvites, acceptInvite, declineInvite,
     ],

@@ -77,6 +77,13 @@
           ]
         },
         {
+          "titel": "Kalender und Benachrichtigungen",
+          "absaetze": [
+            "Wenn du eine Erinnerung „In meinen Kalender eintragen“ lässt, legt die App mit deiner Erlaubnis einen Termin in dem Kalender auf deinem Handy an, den du auswählst. Ist dieser Kalender mit einem Dienst wie iCloud, Google oder Outlook verbunden, gelten dafür dessen Datenschutzbestimmungen. Die App liest keine anderen Termine.",
+            "Benachrichtigungen plant die App direkt auf deinem Handy. Dafür werden keine Daten an uns oder an einen Benachrichtigungsdienst geschickt."
+          ]
+        },
+        {
           "titel": "PDF teilen",
           "absaetze": [
             "Monatsübersicht und Hundeprofil werden als PDF auf deinem Gerät erstellt. Wenn du sie teilst, z. B. per WhatsApp oder E-Mail, gelten die Datenschutzbestimmungen des Dienstes, den du dafür wählst."

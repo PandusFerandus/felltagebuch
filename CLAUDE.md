@@ -85,11 +85,13 @@ Je Monat eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungs
 - Anlegen: "Woran erinnern?" (Auswahl: Impfung, Wurmkur, Floh-/Zeckenschutz, Tierarztbesuch, Medikament, Hundefriseur, Physiotherapie, Eigene Erinnerung mit eigenem Text), Notiz, "Wie oft?" (Einmalig, Jede Woche, Alle x Wochen, Jeden Monat, Alle x Monate, Einmal im Jahr), erster Termin.
 - Farbe Petrol (`colors.reminder`), Symbol Glocke. Im Kalender und in der Kalenderleiste eine Glocke an Tagen mit Erinnerung.
 - Fällige und überfällige Erinnerungen erscheinen auf der Startseite ("Heute: Impfung fällig" / "Wurmkur fällig seit …") mit "Erledigt". Erledigt trägt das passende Ereignis in den heutigen Tag ein (bei Medikament und eigenen Erinnerungen eine Zeile in den Notizen). Nur der letzte verpasste Termin je Erinnerung wird angezeigt.
-- Nur in der App, keine Benachrichtigungen aufs Handy.
+- Pro Erinnerung Schalter "In meinen Kalender eintragen" (nur Handy): Termin direkt in einen Handy-Kalender (iCloud, Google, Outlook …), beim ersten Mal Kalender wählen; Änderungen und Löschen werden mitgezogen; im Kalender von Hand gelöschte Termine werden nicht neu angelegt. Verknüpfung gilt nur für dieses Gerät. Im Browser stattdessen "Als Kalenderdatei herunterladen" (.ics).
+- Benachrichtigungen (nur Handy, lokal geplant, kein Push-Server): zentral unter Einstellungen → Benachrichtigungen mit zwei Schaltern "Am Tag der Erinnerung" und "3 Tage vorher" und wählbarer Uhrzeit (Vorgabe 9:00). Gilt für alle Hunde auf diesem Gerät.
+- Geräte-Einstellungen (Benachrichtigungen, Kalender) liegen unter `felltagebuch-geraet:v1:optionen` und bleiben beim Abmelden erhalten. Logik: `src/data/reminder-outputs.ts`, Handy-Teile: `src/lib/device-calendar.native.ts`, `src/lib/notifications.native.ts`.
 - Daten: `src/data/reminders.ts`, Server-Tabelle `reminders` (gelöschte bleiben als Vermerk), Abgleich wie bei den Einträgen.
 
 ### Einstellungen
-Hundeprofil, Erinnerungen, Gemeinsam verwalten, Meine Hunde, Mein Konto.
+Hundeprofil, Erinnerungen, Benachrichtigungen, Gemeinsam verwalten, Meine Hunde, Mein Konto.
 
 ### Meine Hunde
 Hund wechseln (Kennzeichnung "dein Hund" / "mit dir geteilt"), neuen Hund hinzufügen.
@@ -153,4 +155,4 @@ App-Symbol, Startbild, Datenschutzerklärung, Impressum, Hinweis "ersetzt keinen
 - Impressum, Datenschutz und "Konto löschen" stehen in `src/legal/rechtliches.json`; daraus entstehen die Seiten in der App und beim Web-Build `datenschutz.html`, `impressum.html`, `konto-loeschen.html`. Kontakt-E-Mail: felltagebuch@gmail.com.
 - Jeder Pull Request wird durch `.github/workflows/pruefen.yml` geprüft.
 
-**Nicht bauen:** Push-Benachrichtigungen, Werbung, Tracking oder Analyse-Dienste, Bezahlfunktionen.
+**Nicht bauen:** Push-Benachrichtigungen über einen Server, Werbung, Tracking oder Analyse-Dienste, Bezahlfunktionen. (Lokale Benachrichtigungen für Erinnerungen sind erwünscht, siehe Abschnitt Erinnerungen.)
