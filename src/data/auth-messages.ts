@@ -9,7 +9,7 @@ export function authMessage(error: unknown): string {
     return 'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.';
   if (text.includes('token has expired') || text.includes('token is invalid'))
     return 'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.';
-  if (text.includes('weak') || text.includes('password should')) return 'Das Passwort ist zu schwach. Bitte nimm mindestens 8 Zeichen.';
+  if (text.includes('weak') || text.includes('password should')) return weakPasswordMessage(text);
   if (text.includes('same_password') || text.includes('different from the old')) return 'Bitte wähle ein anderes Passwort als bisher.';
   if (text.includes('rate limit') || text.includes('over_email_send_rate') || e?.status === 429)
     return 'Zu viele Versuche oder E-Mails. Bitte warte ein paar Minuten.';
@@ -27,4 +27,16 @@ export const isEmailNotConfirmed = (error: unknown) => {
 
 export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+/** Erklärt, warum der Server ein Passwort ablehnt (Länge, Zeichenarten oder aus Datenlecks bekannt). */
+function weakPasswordMessage(text: string): string {
+  if (text.includes('pwned') || text.includes('leak') || text.includes('compromised'))
+    return 'Dieses Passwort ist aus Datenlecks bekannt. Bitte wähle ein anderes.';
+  if (text.includes('contain at least one character')) {
+    const parts = ['Kleinbuchstaben', 'Großbuchstaben', 'einer Zahl'];
+    if (/[!@#$%^&*()_+\-=\[\]{};':"|<>?,./`~]{3,}/.test(text)) parts.push('einem Sonderzeichen');
+    return `Das Passwort ist zu schwach. Es braucht mindestens 8 Zeichen mit ${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}.`;
+  }
+  return 'Das Passwort ist zu schwach. Bitte nimm mindestens 8 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl.';
 }
