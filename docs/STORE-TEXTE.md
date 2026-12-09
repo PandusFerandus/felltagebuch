@@ -15,45 +15,61 @@ Alle Texte kannst du so übernehmen oder anpassen. Die Zeichenbegrenzungen der S
 
 - **App-Name (Apple und Google, max. 30):** Felltagebuch
 - **Untertitel (Apple, max. 30):** Symptome, Gewicht & Termine
-- **Kurzbeschreibung (Google, max. 80):** Symptome, Gewicht und Termine deines Hundes antippen und den Verlauf sehen.
+- **Kurzbeschreibung (Google, max. 80):** Tagebuch für deinen Hund: Symptome, Futter, Medikamente, Gewicht & Erinnerungen
 - **Schlüsselwörter (Apple, max. 100, mit Komma, ohne Leerzeichen):**
   `hund,tagebuch,symptome,gewicht,tierarzt,allergie,juckreiz,fell,haut,durchfall,impfung,welpe,ohren`
 - **Werbetext (Apple, max. 170):** Halte fest, wie es deinem Hund geht: Juckreiz, Verdauung, Gelenke, Gewicht und Termine – mit wenigen Fingertipps. Ideal für den nächsten Tierarztbesuch.
 
-## Beschreibung (Apple und Google)
+## Beschreibung (Apple und Google, max. 4000)
+
+Für die Suche im Store und in KI-Suchen formuliert: Der erste Satz sagt, was die App ist; die wichtigen Suchbegriffe stehen natürlich im Text, ohne Aufzählen oder Wiederholen.
 
 ```
-Felltagebuch ist das einfache Tagebuch für deinen Hund.
+Felltagebuch ist ein Tagebuch für deinen Hund: Du hältst Symptome, Futterumstellungen, Medikamente, Gewicht und Tierarzttermine mit wenigen Fingertipps fest und siehst im Verlauf, wie es deinem Hund geht. So erkennst du Zusammenhänge, zum Beispiel zwischen einem neuen Futter und Juckreiz oder Durchfall, und hast beim Tierarzt alle Infos parat.
 
-Kratzt er sich wieder öfter? Hatte sie letzte Woche schon mal Durchfall? Wann war die letzte Wurmkur? Mit Felltagebuch tippst du jeden Tag kurz an, was los war – und siehst auf einen Blick, wie es deinem Hund im Verlauf geht.
+WOFÜR IST FELLTAGEBUCH GEDACHT?
+• Hunde mit Allergie, Futtermittelunverträglichkeit oder empfindlichem Magen
+• Hautprobleme, Juckreiz, Ohrenentzündung oder Fellprobleme beobachten
+• Futterumstellung oder Ausschlussdiät begleiten
+• Gelenkprobleme, Arthrose oder Bewegung beim älteren Hund im Blick behalten
+• Medikamente, Impfungen, Wurmkur und Floh-/Zeckenschutz nicht vergessen
+• Gewicht vom Welpen bis zum Senior verfolgen
 
-SO EINFACH GEHT'S
-• Tag auswählen und antippen, was zutrifft – ohne Skalen, ohne langes Tippen
-• Haut, Haar & Ohren: z. B. Juckreiz, Pfoten lecken, Rötung, Ohrgeruch
-• Verdauung: z. B. weicher Kot, Erbrechen, Gras fressen
-• Gelenke & Muskeln: z. B. Humpeln, Steifheit, Mühe beim Aufstehen
-• Ereignisse: z. B. Impfung, Tierarztbesuch, Futterwechsel, Läufigkeit
-• Eigene Punkte anlegen, die du immer wieder brauchst
-• Gewicht und Notizen festhalten
+SYMPTOME TRACKEN – NUR ANTIPPEN
+Wähle einen Tag und tippe an, was zutrifft. Keine Skalen, kein langes Schreiben.
+• Haut, Haar & Ohren: Juckreiz, Pfoten lecken, Ohren kratzen, Rötung, Schuppen, Hotspot, Haarausfall, Ohr- oder Fellgeruch
+• Verdauung: Durchfall, weicher Kot, Erbrechen, Blähungen, Appetitlosigkeit, Gras fressen, Blut im Kot
+• Gelenke & Muskeln: Humpeln, Steifheit, Mühe beim Aufstehen, meidet Treppen, Muskelzittern, Schmerzlaute
+• Ereignisse: Futterwechsel, Impfung, Tierarztbesuch, Wurmkur, Läufigkeit, Urlaub, Hundesport, Physiotherapie und mehr
+• Eigene Symptome und Ereignisse anlegen, die dauerhaft zum Antippen bleiben
+• Gewicht in kg und freie Notizen zu jedem Tag
 
-ÜBERBLICK BEHALTEN
-• Kalender mit farbigen Punkten für jede Kategorie
-• Verlauf je Monat: Gewichtskurve und an wie vielen Tagen etwas aufgetreten ist
-• Termine für künftige Tage eintragen, z. B. Impfung oder Tierarzt
-• Erinnerungen für Impfung, Wurmkur, Medikamente & Co. – einmalig oder regelmäßig, mit „Erledigt“-Knopf
-• Auf Wunsch als Termin in deinem Kalender und als Mitteilung am Tag selbst oder 3 Tage vorher
+FUTTER UND MEDIKAMENTE
+Im Hundeprofil notierst du Futtersorte, Futtermenge pro Tag, Anzahl der Portionen und Fütterungszeiten, dazu Medikamente mit Dosierung und Häufigkeit, bekannte Krankheiten und Allergien, Chipnummer und Haustierarzt. Einen Futterwechsel trägst du als Ereignis im Kalender ein und siehst danach, ob sich Symptome verändern.
 
-FÜR DEN TIERARZT
-• Monatsübersicht als PDF – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail
-• Hundeprofil mit Rasse, Medikamenten, Futter und Haustierarzt als PDF teilen
+ERINNERUNGEN FÜR IMPFUNG, WURMKUR & CO.
+• Erinnerungen für Impfung, Wurmkur, Floh-/Zeckenschutz, Medikamente, Tierarzt, Hundefriseur, Physiotherapie oder eigene Termine
+• Einmalig oder regelmäßig: jede Woche, alle paar Wochen, jeden Monat, alle paar Monate oder jährlich
+• Fällige Erinnerungen auf der Startseite mit „Erledigt“-Knopf
+• Auf Wunsch Mitteilung am Tag selbst oder 3 Tage vorher
+• Auf Wunsch als Termin in deinem Handy-Kalender (z. B. Google Kalender)
 
-GEMEINSAM UND FÜR MEHRERE HUNDE
+KALENDER UND VERLAUF
+• Kalenderleiste und Monatskalender mit farbigen Punkten je Kategorie
+• Verlauf je Monat: Gewichtskurve und an wie vielen Tagen ein Symptom aufgetreten ist
+• Termine für künftige Tage eintragen
+
+FÜR DEN TIERARZT UND DEN HUNDESITTER
+• Monatsübersicht als PDF-Tabelle mit allen Einträgen – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail
+• Hundeprofil als PDF teilen, z. B. mit Tierarzt, Hundesitter oder Hundepension
+
+MEHRERE HUNDE UND GEMEINSAM VERWALTEN
 • Mehrere Hunde in einer App
-• Mit einem kostenlosen Konto verwaltest du einen Hund gemeinsam mit Partner, Familie oder Hundesitter
-• Ohne Konto bleiben alle Daten nur auf deinem Handy
+• Mit einem kostenlosen Konto verwaltest du einen Hund gemeinsam mit Partner*in, Familie oder Hundesitter und gleichst Daten zwischen Geräten ab
+• Ohne Konto nutzbar: Dann bleiben alle Daten nur auf deinem Handy
 
-KOSTENLOS UND OHNE WERBUNG
-Felltagebuch ist ein privates Projekt: keine Werbung, kein Tracking, keine Abos.
+KOSTENLOS, OHNE WERBUNG, OHNE TRACKING
+Felltagebuch ist ein privates Projekt aus Deutschland: komplett kostenlos, ohne Werbung, ohne Abo und ohne Tracking. Die App ist auf Deutsch.
 
 Hinweis: Felltagebuch hilft dir, Beobachtungen festzuhalten. Die App stellt keine Diagnosen und ersetzt keinen Tierarzt.
 ```
