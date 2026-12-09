@@ -1,3 +1,5 @@
+import { describe, expect, it } from '@jest/globals';
+
 import { authMessage } from '../auth-messages';
 
 describe('authMessage – zu schwaches Passwort', () => {
