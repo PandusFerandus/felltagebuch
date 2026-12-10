@@ -10,6 +10,14 @@ export type Category = {
   items: string[];
 };
 
+/**
+ * Umbenannte Punkte: alter Name → neuer Name, je Kategorie.
+ * Gespeicherte Einträge mit dem alten Namen werden beim Lesen auf den neuen umgestellt.
+ */
+export const dogRenamedItems: Partial<Record<CategoryId, Record<string, string>>> = {
+  digestion: { 'Kein Haufen': 'Kein Kotabsatz' },
+};
+
 /** Fester Punktekatalog für Hunde. */
 export const dogCatalog: Category[] = [
   {
@@ -38,7 +46,7 @@ export const dogCatalog: Category[] = [
     short: 'Verdauung',
     color: '#6A4590',
     items: [
-      'Durchfall', 'Weicher Kot', 'Kein Haufen', 'Ungewöhnliche Farbe', 'Blut im Kot', 'Erbrechen',
+      'Durchfall', 'Weicher Kot', 'Kein Kotabsatz', 'Ungewöhnliche Farbe', 'Blut im Kot', 'Erbrechen',
       'Blähungen', 'Appetitlos', 'Gras fressen',
     ],
   },

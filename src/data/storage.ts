@@ -2,6 +2,7 @@
 // Die Bildschirme benutzen ausschließlich das Interface `DataStore`.
 // In Etappe 2 kommt eine zweite Umsetzung dazu, die mit dem Server abgleicht.
 
+import { renameOldItems } from './catalog';
 import { emptyDetails, normalizeDetails } from './dog-details';
 import { normalizeDeviceOptions, type DeviceOptions } from './device-options';
 import { findExistingItem } from './entry-logic';
@@ -32,6 +33,8 @@ export interface DataStore {
    * wird nichts angelegt und der vorhandene Punkt zurückgegeben.
    */
   addCustomItem(input: { species?: Species; category: CategoryId; label: string }): Promise<{ item: SelectedItem; existed: boolean }>;
+  /** Entfernt einen eigenen Punkt aus der Liste. Frühere Einträge mit diesem Punkt bleiben unverändert. */
+  removeCustomItem(id: string): Promise<void>;
 
   /** Erinnerungen eines Hundes (ohne gelöschte) */
   listReminders(dogId: string): Promise<Reminder[]>;
@@ -155,7 +158,15 @@ export function createLocalStore(
     },
 
     async listEntries(dogId) {
-      return read<Record<DateKey, DayEntry>>(KEYS.entries(dogId), {});
+      const all = await read<Record<DateKey, DayEntry>>(KEYS.entries(dogId), {});
+      const species = (await read<Dog[]>(KEYS.dogs, [])).find((d) => d.id === dogId)?.species ?? 'dog';
+      // Umbenannte Punkte (z. B. "Kein Haufen" → "Kein Kotabsatz") mit neuem Namen zeigen.
+      const out: Record<DateKey, DayEntry> = {};
+      for (const [date, e] of Object.entries(all)) {
+        const items = renameOldItems(species, e.items);
+        out[date] = items === e.items ? e : { ...e, items };
+      }
+      return out;
     },
 
     async saveEntry(dogId, date, data) {
@@ -193,6 +204,15 @@ export function createLocalStore(
       const item: CustomItem = { id: deps.newId(), species, category, label: trimmed, createdAt: now() };
       await write(KEYS.customItems, [...custom, item]);
       return { item: { category, label: trimmed }, existed: false };
+    },
+
+    async removeCustomItem(id) {
+      const custom = await read<CustomItem[]>(KEYS.customItems, []);
+      if (!custom.some((c) => c.id === id)) return;
+      await write(
+        KEYS.customItems,
+        custom.filter((c) => c.id !== id),
+      );
     },
 
     async getSettings() {

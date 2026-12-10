@@ -1,11 +1,20 @@
-// Weitere Angaben im Hundeprofil (Fütterung, Medikamente, Krankheiten, Chip, Halter*innen).
+// Weitere Angaben im Hundeprofil (Geschlecht, Fütterung, Medikamente, Krankheiten, Chip, Halter*innen, Notfallkontakt).
 // Sie werden als ein Paket gespeichert (lokal im Hund, auf dem Server in der Spalte "details"),
 // damit später leicht weitere Felder dazukommen können.
 
 import type { DateKey } from './types';
 
-/** '' = nichts gewählt, 'none' = keine, 'unknown' = nicht bekannt */
-export type KnownStatus = '' | 'none' | 'unknown';
+/** '' = nichts gewählt, 'yes' = ja (Angaben folgen), 'none' = nein/keine, 'unknown' = nicht bekannt */
+export type KnownStatus = '' | 'yes' | 'none' | 'unknown';
+
+/** '' = nicht angegeben */
+export type DogSex = '' | 'male' | 'female';
+
+export type EmergencyContact = {
+  name: string;
+  address: string;
+  phone: string;
+};
 
 export type Keeper = {
   name: string;
@@ -17,6 +26,8 @@ export type Keeper = {
 };
 
 export type DogDetails = {
+  sex: DogSex;
+  neutered: boolean;
   /** Anzahl Portionen pro Tag, null = nicht angegeben */
   feedingPortions: number | null;
   /** Uhrzeiten "HH:MM", eine je Portion (leere Einträge erlaubt) */
@@ -31,14 +42,18 @@ export type DogDetails = {
   chipNumber: string;
   /** höchstens zwei */
   keepers: Keeper[];
+  emergencyContact: EmergencyContact;
 };
 
 export const MAX_PORTIONS = 6;
 export const MAX_KEEPERS = 2;
 
 export const emptyKeeper = (): Keeper => ({ name: '', birthday: '', residence: '', phone: '' });
+export const emptyEmergencyContact = (): EmergencyContact => ({ name: '', address: '', phone: '' });
 
 export const emptyDetails = (): DogDetails => ({
+  sex: '',
+  neutered: false,
   feedingPortions: null,
   feedingTimes: [],
   feedingAnyTime: false,
@@ -49,10 +64,11 @@ export const emptyDetails = (): DogDetails => ({
   conditionsStatus: '',
   chipNumber: '',
   keepers: [],
+  emergencyContact: emptyEmergencyContact(),
 });
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
-const status = (v: unknown): KnownStatus => (v === 'none' || v === 'unknown' ? v : '');
+const status = (v: unknown): KnownStatus => (v === 'yes' || v === 'none' || v === 'unknown' ? v : '');
 const isDateKey = (v: unknown): v is DateKey => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 /** Macht aus gespeicherten oder vom Server geladenen Daten sicher ein vollständiges Paket. */
@@ -74,7 +90,10 @@ export function normalizeDetails(raw: unknown): DogDetails {
         };
       })
     : [];
+  const ec = r.emergencyContact && typeof r.emergencyContact === 'object' ? (r.emergencyContact as Record<string, unknown>) : {};
   return {
+    sex: r.sex === 'male' || r.sex === 'female' ? r.sex : '',
+    neutered: r.neutered === true,
     feedingPortions: portions,
     feedingTimes: portions ? times.slice(0, portions) : [],
     feedingAnyTime: r.feedingAnyTime === true,
@@ -85,6 +104,7 @@ export function normalizeDetails(raw: unknown): DogDetails {
     conditionsStatus: status(r.conditionsStatus),
     chipNumber: str(r.chipNumber, 40),
     keepers,
+    emergencyContact: { name: str(ec.name, 80), address: str(ec.address, 200), phone: str(ec.phone, 40) },
   };
 }
 
@@ -125,7 +145,18 @@ export function feedingSummary(d: DogDetails): string {
   return `${count}: ${list} Uhr`;
 }
 
+/** Texte im PDF, wenn "Nein" oder "Nicht bekannt" gewählt ist */
 export const STATUS_LABELS = {
   medication: { none: 'Nimmt keine Medikamente', unknown: 'Nicht bekannt' },
-  conditions: { none: 'Keine Krankheiten', unknown: 'Nicht bekannt' },
+  conditions: { none: 'Keine Krankheiten oder Allergien', unknown: 'Nicht bekannt' },
 } as const;
+
+/** Auswahl im Hundeprofil */
+export const CHOICE_LABELS = { yes: 'Ja', none: 'Nein', unknown: 'Nicht bekannt' } as const;
+
+export const SEX_LABELS = { male: 'Rüde', female: 'Hündin' } as const;
+
+/** z. B. "Hündin, kastriert"; leer, wenn nichts angegeben ist */
+export function sexSummary(d: Pick<DogDetails, 'sex' | 'neutered'>): string {
+  return [d.sex ? SEX_LABELS[d.sex] : '', d.neutered ? 'kastriert' : ''].filter(Boolean).join(', ');
+}

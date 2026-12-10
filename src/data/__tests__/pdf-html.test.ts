@@ -47,8 +47,8 @@ describe('PDF-Inhalte', () => {
   it('Profil mit allen Feldern', () => {
     const facts = profileFacts(dog, today);
     expect(facts.map((f) => f.label)).toEqual([
-      'Geburtstag', 'Alter', 'Rasse', 'Chip-Nummer', 'Futter', 'Futtermenge pro Tag', 'Fütterung', 'Medikamente',
-      'Bekannte Krankheiten & Allergien', 'Haustierarzt', 'Halter*in', 'Wichtige weitere Infos',
+      'Geburtstag', 'Alter', 'Geschlecht', 'Rasse', 'Chip-Nummer', 'Halter*in', 'Futter', 'Futtermenge pro Tag', 'Fütterung',
+      'Bekannte Krankheiten & Allergien', 'Medikamente', 'Haustierarzt', 'Notfallkontakt', 'Wichtige weitere Infos',
     ]);
     expect(facts.find((f) => f.label === 'Medikamente')?.value).toBe('–');
     expect(facts.find((f) => f.label === 'Haustierarzt')?.value).toBe('Praxis Beispiel\nWeg 1\nTel. 000');
@@ -79,7 +79,7 @@ describe('PDF-Inhalte', () => {
     const facts = Object.fromEntries(profileFacts(full, today).map((f) => [f.label, f.value]));
     expect(facts['Fütterung']).toBe('2 Portionen: 07:00 und 18:30 Uhr');
     expect(facts['Medikamente']).toBe('Apoquel\nDosierung: 16 mg\nHäufigkeit: 1 × täglich');
-    expect(facts['Bekannte Krankheiten & Allergien']).toBe('Keine Krankheiten');
+    expect(facts['Bekannte Krankheiten & Allergien']).toBe('Keine Krankheiten oder Allergien');
     expect(facts['Chip-Nummer']).toBe('276098100000001');
     expect(facts['Halter*in 1']).toBe('Anna Beispiel\ngeb. 02.04.1985\nwohnhaft in Köln\nTel. 0221 123');
     expect(facts['Halter*in 2']).toBe('Ben Beispiel');
@@ -87,5 +87,27 @@ describe('PDF-Inhalte', () => {
     const f2 = Object.fromEntries(profileFacts(unknown, today).map((f) => [f.label, f.value]));
     expect(f2['Medikamente']).toBe('Nicht bekannt');
     expect(f2['Fütterung']).toBe('2 Portionen, Uhrzeit egal');
+  });
+
+  it('Profil mit Geschlecht, "Ja" bei Medikamenten und Notfallkontakt', () => {
+    const d: Dog = {
+      ...dog,
+      medication: 'Apoquel',
+      details: {
+        ...emptyDetails(),
+        sex: 'female',
+        neutered: true,
+        medicationStatus: 'yes',
+        medicationDose: '16 mg',
+        conditionsStatus: 'yes',
+        conditions: 'Allergie gegen Huhn',
+        emergencyContact: { name: 'Carla Beispiel', address: 'Weg 2, Köln', phone: '0170 1' },
+      },
+    };
+    const facts = Object.fromEntries(profileFacts(d, today).map((f) => [f.label, f.value]));
+    expect(facts['Geschlecht']).toBe('Hündin, kastriert');
+    expect(facts['Medikamente']).toBe('Apoquel\nDosierung: 16 mg');
+    expect(facts['Bekannte Krankheiten & Allergien']).toBe('Allergie gegen Huhn');
+    expect(facts['Notfallkontakt']).toBe('Carla Beispiel\nWeg 2, Köln\nTel. 0170 1');
   });
 });

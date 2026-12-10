@@ -72,6 +72,8 @@ export interface RemoteApi {
   listCustomItems(): Promise<RemoteCustomItem[]>;
   /** Legt an; gibt es den Namen schon, passiert nichts. */
   insertCustomItem(item: RemoteCustomItem): Promise<void>;
+  /** Entfernt einen eigenen Punkt; gibt es ihn nicht (mehr), passiert nichts. */
+  deleteCustomItem(id: string): Promise<void>;
   dogPeople(dogId: string): Promise<Person[]>;
   /** Alle Erinnerungen eines Hundes, auch gelöschte */
   listReminders(dogId: string): Promise<RemoteReminder[]>;

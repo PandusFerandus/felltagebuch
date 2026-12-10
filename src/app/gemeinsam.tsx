@@ -29,6 +29,7 @@ export default function SharedScreen() {
             </Text>
           </Card>
           <PrimaryButton label="Konto erstellen" onPress={() => router.push({ pathname: '/anmelden', params: { registrieren: '1' } })} />
+          <SecondaryButton label="Mit vorhandenem Konto anmelden" onPress={() => router.push('/anmelden')} />
           <SecondaryButton label="Später" onPress={back} />
         </ScrollView>
       </SafeAreaView>

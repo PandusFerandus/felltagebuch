@@ -141,6 +141,35 @@ describe('Speicher-Schicht', () => {
     await expect(store.addCustomItem({ category: 'skin', label: '  ' })).rejects.toThrow();
   });
 
+  it('entfernt eigene Punkte, frühere Einträge bleiben', async () => {
+    const dog = await store.createDog({ name: 'Bella' });
+    await store.addCustomItem({ category: 'digestion', label: 'Husten' });
+    await store.saveEntry(dog.id, '2026-12-01', { items: [{ category: 'digestion', label: 'Husten' }], weightKg: null, note: '' });
+    const [item] = await store.listCustomItems();
+    await store.removeCustomItem(item.id);
+    expect(await store.listCustomItems()).toEqual([]);
+    expect((await store.listEntries(dog.id))['2026-12-01'].items).toEqual([{ category: 'digestion', label: 'Husten' }]);
+    // Erneut anlegen geht wieder
+    expect((await store.addCustomItem({ category: 'digestion', label: 'husten' })).existed).toBe(false);
+  });
+
+  it('zeigt umbenannte Punkte in alten Einträgen mit neuem Namen', async () => {
+    const dog = await store.createDog({ name: 'Bella' });
+    await store.saveEntry(dog.id, '2026-12-01', {
+      items: [{ category: 'digestion', label: 'Kein Haufen' }, { category: 'skin', label: 'Juckreiz' }],
+      weightKg: null,
+      note: '',
+    });
+    expect((await store.listEntries(dog.id))['2026-12-01'].items).toEqual([
+      { category: 'digestion', label: 'Kein Kotabsatz' },
+      { category: 'skin', label: 'Juckreiz' },
+    ]);
+    expect(await store.addCustomItem({ category: 'skin', label: 'kein haufen' })).toEqual({
+      item: { category: 'digestion', label: 'Kein Kotabsatz' },
+      existed: true,
+    });
+  });
+
   it('kommt mit kaputten Daten zurecht', async () => {
     await kv.setItem('felltracker:v1:dogs', '{kaputt');
     expect(await store.listDogs()).toEqual([]);

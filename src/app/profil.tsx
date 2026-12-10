@@ -4,20 +4,22 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
-import { CameraIcon } from '@/components/icons';
+import { CameraIcon, ChevronDownIcon } from '@/components/icons';
 import { PhotoCropper } from '@/components/photo-cropper';
 import { PhotoSheet } from '@/components/photo-sheet';
 import { Card, ChoiceChip, Field, PrimaryButton, ScreenHeader, SecondaryButton, StatusMessage } from '@/components/ui';
 import { useAppData } from '@/data/app-data';
 import { ageLabel, formatGermanDate, parseBirthday } from '@/data/dates';
 import {
+  CHOICE_LABELS,
   emptyKeeper,
   MAX_KEEPERS,
   MAX_PORTIONS,
   normalizeDetails,
   parseTime,
-  STATUS_LABELS,
+  SEX_LABELS,
   type DogDetails,
+  type DogSex,
   type KnownStatus,
 } from '@/data/dog-details';
 import type { CropRect } from '@/data/photo-logic';
@@ -31,6 +33,8 @@ type KeeperForm = { name: string; birthday: string; residence: string; phone: st
 type Form = {
   name: string;
   birthday: string;
+  sex: DogSex;
+  neutered: boolean;
   breed: string;
   chipNumber: string;
   foodType: string;
@@ -48,6 +52,9 @@ type Form = {
   vetAddress: string;
   vetPhone: string;
   keepers: KeeperForm[];
+  emergencyName: string;
+  emergencyAddress: string;
+  emergencyPhone: string;
   info: string;
 };
 
@@ -59,9 +66,13 @@ const emptyKeeperForm = (): KeeperForm => ({ name: '', birthday: '', residence: 
 
 const toForm = (dog: Dog): Form => {
   const d = normalizeDetails(dog.details);
+  // Ältere Profile: Angaben ohne gewählten Status gelten als "Ja".
+  const hasMedication = [dog.medication, d.medicationDose, d.medicationFrequency].some((v) => v.trim());
   return {
     name: dog.name,
     birthday: formatGermanDate(dog.birthday),
+    sex: d.sex,
+    neutered: d.neutered,
     breed: dog.breed,
     chipNumber: d.chipNumber,
     foodType: dog.foodType,
@@ -69,11 +80,11 @@ const toForm = (dog: Dog): Form => {
     portions: d.feedingPortions,
     times: Array.from({ length: d.feedingPortions ?? 0 }, (_, i) => d.feedingTimes[i] ?? ''),
     anyTime: d.feedingAnyTime,
-    medicationStatus: d.medicationStatus,
+    medicationStatus: d.medicationStatus || (hasMedication ? 'yes' : ''),
     medication: dog.medication,
     medicationDose: d.medicationDose,
     medicationFrequency: d.medicationFrequency,
-    conditionsStatus: d.conditionsStatus,
+    conditionsStatus: d.conditionsStatus || (d.conditions.trim() ? 'yes' : ''),
     conditions: d.conditions,
     vetPractice: dog.vet.practice,
     vetAddress: dog.vet.address,
@@ -82,9 +93,14 @@ const toForm = (dog: Dog): Form => {
     keepers: d.keepers.length
       ? d.keepers.map((k) => ({ name: k.name, birthday: formatGermanDate(k.birthday), residence: k.residence, phone: k.phone }))
       : [emptyKeeperForm()],
+    emergencyName: d.emergencyContact.name,
+    emergencyAddress: d.emergencyContact.address,
+    emergencyPhone: d.emergencyContact.phone,
     info: dog.info,
   };
 };
+
+const hasEmergency = (f: Form) => [f.emergencyName, f.emergencyAddress, f.emergencyPhone].some((v) => v.trim());
 
 export default function ProfileScreen() {
   const { loading, activeDog } = useAppData();
@@ -103,6 +119,7 @@ function ProfileForm({ dog }: { dog: Dog }) {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [cropImage, setCropImage] = useState<PickedImage | null>(null);
   const [cropping, setCropping] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(() => hasEmergency(toForm(dog)));
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
 
   const change = (fn: (f: Form) => Form) => {
@@ -152,8 +169,10 @@ function ProfileForm({ dog }: { dog: Dog }) {
       }
       keepers.push({ ...emptyKeeper(), name: t(k.name), birthday: born.value, residence: t(k.residence), phone: t(k.phone) });
     }
-    const medKnown = form.medicationStatus === '';
+    const medKnown = form.medicationStatus === 'yes';
     const details: DogDetails = {
+      sex: form.sex,
+      neutered: form.neutered,
       feedingPortions: form.portions,
       feedingTimes: times,
       feedingAnyTime: form.anyTime,
@@ -161,9 +180,10 @@ function ProfileForm({ dog }: { dog: Dog }) {
       medicationDose: medKnown ? t(form.medicationDose) : '',
       medicationFrequency: medKnown ? t(form.medicationFrequency) : '',
       conditionsStatus: form.conditionsStatus,
-      conditions: form.conditionsStatus === '' ? t(form.conditions) : '',
+      conditions: form.conditionsStatus === 'yes' ? t(form.conditions) : '',
       chipNumber: t(form.chipNumber),
       keepers,
+      emergencyContact: { name: t(form.emergencyName), address: t(form.emergencyAddress), phone: t(form.emergencyPhone) },
     };
     try {
       await updateDog(dog.id, {
@@ -279,8 +299,52 @@ function ProfileForm({ dog }: { dog: Dog }) {
             maxLength={10}
           />
           <Text style={styles.age}>Alter: {age || 'noch nicht angegeben'}</Text>
+          <Text style={styles.label}>Geschlecht</Text>
+          <View style={styles.chips}>
+            {(['male', 'female'] as const).map((v) => (
+              <ChoiceChip
+                key={v}
+                label={SEX_LABELS[v]}
+                selected={form.sex === v}
+                onPress={() => change((f) => ({ ...f, sex: f.sex === v ? '' : v }))}
+              />
+            ))}
+            <ChoiceChip label="Kastriert" selected={form.neutered} onPress={() => change((f) => ({ ...f, neutered: !f.neutered }))} />
+          </View>
           <Field label="Rasse" value={form.breed} onChangeText={set('breed')} maxLength={60} />
           <Field label="Chip-Nummer" value={form.chipNumber} onChangeText={set('chipNumber')} keyboardType="number-pad" maxLength={40} />
+
+          {form.keepers.map((k, i) => (
+            <View key={i} style={styles.keeper}>
+              <Text accessibilityRole="header" style={styles.section}>
+                {form.keepers.length > 1 ? `Halter*in ${i + 1}` : 'Halter*in'}
+              </Text>
+              <Field label="Name" value={k.name} onChangeText={setKeeper(i, 'name')} autoCapitalize="words" maxLength={80} />
+              <Field
+                label="Geburtsdatum"
+                value={k.birthday}
+                onChangeText={setKeeper(i, 'birthday')}
+                placeholder="TT.MM.JJJJ"
+                keyboardType="numbers-and-punctuation"
+                maxLength={10}
+              />
+              <Field label="Wohnhaft in" value={k.residence} onChangeText={setKeeper(i, 'residence')} multiline placeholder="Straße, PLZ Ort" maxLength={200} />
+              <Field label="Telefon" value={k.phone} onChangeText={setKeeper(i, 'phone')} keyboardType="phone-pad" maxLength={40} />
+              {form.keepers.length > 1 && (
+                <SecondaryButton
+                  label={`Halter*in ${i + 1} entfernen`}
+                  onPress={() => change((f) => ({ ...f, keepers: f.keepers.filter((_, j) => j !== i) }))}
+                />
+              )}
+            </View>
+          ))}
+          {form.keepers.length < MAX_KEEPERS && (
+            <SecondaryButton
+              label="Weitere*n Halter*in hinzufügen"
+              onPress={() => change((f) => ({ ...f, keepers: [...f.keepers, emptyKeeperForm()] }))}
+            />
+          )}
+
 
           <Text accessibilityRole="header" style={styles.section}>
             Fütterung
@@ -326,18 +390,21 @@ function ProfileForm({ dog }: { dog: Dog }) {
           <Text accessibilityRole="header" style={styles.section}>
             Gesundheit
           </Text>
-          <Text style={styles.label}>Medikamente</Text>
-          <View style={styles.chips}>
-            {(['none', 'unknown'] as const).map((v) => (
-              <ChoiceChip
-                key={v}
-                label={STATUS_LABELS.medication[v]}
-                selected={form.medicationStatus === v}
-                onPress={() => toggleStatus('medicationStatus', v)}
-              />
-            ))}
-          </View>
-          {form.medicationStatus === '' && (
+          <Text style={styles.label}>Bekannte Krankheiten oder Allergien?</Text>
+          <StatusChoice value={form.conditionsStatus} onChange={(v) => toggleStatus('conditionsStatus', v)} />
+          {form.conditionsStatus === 'yes' && (
+            <Field
+              label="Welche Krankheiten oder Allergien?"
+              value={form.conditions}
+              onChangeText={set('conditions')}
+              multiline
+              placeholder="z. B. Futtermittelallergie (Huhn), Arthrose"
+              maxLength={1000}
+            />
+          )}
+          <Text style={styles.label}>Nimmt Medikamente?</Text>
+          <StatusChoice value={form.medicationStatus} onChange={(v) => toggleStatus('medicationStatus', v)} />
+          {form.medicationStatus === 'yes' && (
             <>
               <Field label="Welche Medikamente?" value={form.medication} onChangeText={set('medication')} multiline maxLength={500} />
               <Field label="Dosierung" value={form.medicationDose} onChangeText={set('medicationDose')} placeholder="z. B. 16 mg" maxLength={200} />
@@ -350,27 +417,6 @@ function ProfileForm({ dog }: { dog: Dog }) {
               />
             </>
           )}
-          <Text style={styles.label}>Bekannte Krankheiten & Allergien</Text>
-          <View style={styles.chips}>
-            {(['none', 'unknown'] as const).map((v) => (
-              <ChoiceChip
-                key={v}
-                label={STATUS_LABELS.conditions[v]}
-                selected={form.conditionsStatus === v}
-                onPress={() => toggleStatus('conditionsStatus', v)}
-              />
-            ))}
-          </View>
-          {form.conditionsStatus === '' && (
-            <Field
-              label="Welche Krankheiten oder Allergien?"
-              value={form.conditions}
-              onChangeText={set('conditions')}
-              multiline
-              placeholder="z. B. Futtermittelallergie (Huhn), Arthrose"
-              maxLength={1000}
-            />
-          )}
 
           <Text accessibilityRole="header" style={styles.section}>
             Haustierarzt
@@ -379,35 +425,23 @@ function ProfileForm({ dog }: { dog: Dog }) {
           <Field label="Adresse" value={form.vetAddress} onChangeText={set('vetAddress')} multiline maxLength={200} />
           <Field label="Telefon" value={form.vetPhone} onChangeText={set('vetPhone')} keyboardType="phone-pad" maxLength={40} />
 
-          {form.keepers.map((k, i) => (
-            <View key={i} style={styles.keeper}>
-              <Text accessibilityRole="header" style={styles.section}>
-                {form.keepers.length > 1 ? `Halter*in ${i + 1}` : 'Halter*in'}
-              </Text>
-              <Field label="Name" value={k.name} onChangeText={setKeeper(i, 'name')} autoCapitalize="words" maxLength={80} />
-              <Field
-                label="Geburtsdatum"
-                value={k.birthday}
-                onChangeText={setKeeper(i, 'birthday')}
-                placeholder="TT.MM.JJJJ"
-                keyboardType="numbers-and-punctuation"
-                maxLength={10}
-              />
-              <Field label="Wohnhaft in" value={k.residence} onChangeText={setKeeper(i, 'residence')} multiline placeholder="Straße, PLZ Ort" maxLength={200} />
-              <Field label="Telefon" value={k.phone} onChangeText={setKeeper(i, 'phone')} keyboardType="phone-pad" maxLength={40} />
-              {form.keepers.length > 1 && (
-                <SecondaryButton
-                  label={`Halter*in ${i + 1} entfernen`}
-                  onPress={() => change((f) => ({ ...f, keepers: f.keepers.filter((_, j) => j !== i) }))}
-                />
-              )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: emergencyOpen }}
+            onPress={() => setEmergencyOpen((o) => !o)}
+            style={({ pressed }) => [styles.expander, pressed && styles.pressed]}>
+            <Text style={styles.expanderText}>Notfallkontakt</Text>
+            <View style={emergencyOpen ? styles.chevronOpen : undefined}>
+              <ChevronDownIcon />
             </View>
-          ))}
-          {form.keepers.length < MAX_KEEPERS && (
-            <SecondaryButton
-              label="Weitere*n Halter*in hinzufügen"
-              onPress={() => change((f) => ({ ...f, keepers: [...f.keepers, emptyKeeperForm()] }))}
-            />
+          </Pressable>
+          {emergencyOpen && (
+            <>
+              <Text style={styles.hint}>Wer soll im Notfall angerufen werden, wenn du nicht erreichbar bist?</Text>
+              <Field label="Name" value={form.emergencyName} onChangeText={set('emergencyName')} autoCapitalize="words" maxLength={80} />
+              <Field label="Adresse" value={form.emergencyAddress} onChangeText={set('emergencyAddress')} multiline placeholder="Straße, PLZ Ort" maxLength={200} />
+              <Field label="Telefon" value={form.emergencyPhone} onChangeText={set('emergencyPhone')} keyboardType="phone-pad" maxLength={40} />
+            </>
           )}
 
           <Text accessibilityRole="header" style={styles.section}>
@@ -443,6 +477,16 @@ function ProfileForm({ dog }: { dog: Dog }) {
       />
       <PhotoCropper image={cropImage} busy={cropping} onCancel={() => setCropImage(null)} onDone={applyCrop} />
     </SafeAreaView>
+  );
+}
+
+function StatusChoice({ value, onChange }: { value: KnownStatus; onChange(v: Exclude<KnownStatus, ''>): void }) {
+  return (
+    <View style={styles.chips}>
+      {(['yes', 'none', 'unknown'] as const).map((v) => (
+        <ChoiceChip key={v} label={CHOICE_LABELS[v]} selected={value === v} onPress={() => onChange(v)} />
+      ))}
+    </View>
   );
 }
 
@@ -498,5 +542,20 @@ const styles = StyleSheet.create({
   stepDisabled: { opacity: 0.45 },
   stepButtonText: { fontFamily: fonts.extraBold, fontSize: 24, color: colors.primary, lineHeight: 28 },
   confirmText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  expander: {
+    minHeight: 52,
+    marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  expanderText: { fontFamily: fonts.extraBold, fontSize: 17, color: colors.text },
+  chevronOpen: { transform: [{ rotate: '180deg' }] },
+  pressed: { opacity: 0.8 },
   footer: { gap: 8, paddingTop: 10, paddingHorizontal: 16, paddingBottom: 24 },
 });
