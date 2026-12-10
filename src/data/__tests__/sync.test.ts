@@ -66,6 +66,10 @@ class FakeRemote implements RemoteApi {
     this.check();
     if (!this.custom.some((x) => x.label.toLowerCase() === c.label.toLowerCase())) this.custom.push(c);
   }
+  async deleteCustomItem(id: string) {
+    this.check();
+    this.custom = this.custom.filter((x) => x.id !== id);
+  }
   async dogPeople(dogId: string) {
     this.check();
     return this.people[dogId] ?? [];
@@ -281,5 +285,22 @@ describe('Abgleich mit dem Server', () => {
       await syncOnce(local, remote, ME);
       expect(remote.reminders.has(r.id)).toBe(true);
     });
+  });
+
+  it('entfernt eigene Punkte auch auf dem Server, Einträge bleiben', async () => {
+    const dog = await local.createDog({ name: 'Bella' });
+    await local.addCustomItem({ category: 'digestion', label: 'Husten' });
+    await local.saveEntry(dog.id, '2026-11-27', { items: [{ category: 'digestion', label: 'Husten' }], weightKg: null, note: '' });
+    await enqueueEverything(local);
+    await syncOnce(local, remote, ME, '2026-11-27');
+    expect(remote.custom.map((c) => c.label)).toEqual(['Husten']);
+
+    const [item] = await local.listCustomItems();
+    await local.removeCustomItem(item.id);
+    await enqueue(local, [{ kind: 'custom', id: item.id }]);
+    await syncOnce(local, remote, ME, '2026-11-27');
+    expect(remote.custom).toEqual([]);
+    expect(await local.listCustomItems()).toEqual([]);
+    expect(remote.entries.get(`${dog.id}:2026-11-27`)?.items).toEqual([{ category: 'digestion', label: 'Husten' }]);
   });
 });

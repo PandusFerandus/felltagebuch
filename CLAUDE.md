@@ -55,9 +55,11 @@ Anmelden, Registrieren, Passwort vergessen, darunter **"Ohne Konto starten"** mi
 - Nur antippen, **keine Skala**.
 - Ereignisse: Urlaub, Unfall, Deckakt, Läufigkeit, Impfung, Tierarztbesuch, Wurmkur, Floh-/Zeckenschutz, Hundefriseur, Gebadet, Hundesport, Physiotherapie, Futterwechsel
 - Haut, Haar & Ohren: Pfoten lecken, Schütteln, Ohren kratzen, Haarausfall, Juckreiz, Rötung, Schuppen, Hotspot, Ohrgeruch, Fellgeruch
-- Verdauung: Durchfall, Weicher Kot, Kein Haufen, Ungewöhnliche Farbe, Blut im Kot, Erbrechen, Blähungen, Appetitlos, Gras fressen
+- Verdauung: Durchfall, Weicher Kot, Kein Kotabsatz, Ungewöhnliche Farbe, Blut im Kot, Erbrechen, Blähungen, Appetitlos, Gras fressen
 - Gelenke & Muskeln: Muskelzittern, Humpeln, Steifheit, Mühe beim Aufstehen, Meidet Treppen, Springt nicht, Schonhaltung, Schmerzlaute, Bewegungsunlust
 - Je Kategorie eigene Einträge anlegen; sie bleiben dauerhaft zum Antippen. Gibt es den Namen schon (Groß-/Kleinschreibung egal), wird der vorhandene ausgewählt.
+- Eigene Einträge haben ein kleines x zum Entfernen (mit Rückfrage). Sie verschwinden nur aus der Liste für künftige Einträge; frühere Tage mit diesem Punkt bleiben unverändert und zeigen ihn weiter an.
+- Umbenannte feste Punkte (z. B. früher "Kein Haufen", jetzt "Kein Kotabsatz") werden in alten Einträgen beim Lesen auf den neuen Namen umgestellt (`src/data/catalog/dog.ts`, `dogRenamedItems`).
 - Gewicht in kg: Komma oder Punkt, größer 0 und kleiner 120, eine Nachkommastelle.
 - Freitext "Weitere Notizen".
 - **Kein Foto-Upload** bei Tageseinträgen.
@@ -75,7 +77,7 @@ Je Monat eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungs
 
 ### Hundeprofil
 - Profilbild über einen runden Foto-Knopf mit Auswahl "Foto aufnehmen", "Aus Mediathek wählen", "Foto entfernen", "Abbrechen". Kein Datei-Auswahlfeld sichtbar.
-- Felder: Hundename, Geburtstag (Alter wird berechnet), Rasse, Chip-Nummer; Fütterung: "Welches Futter?", "Futtermenge pro Tag", Anzahl Portionen, eine Uhrzeit je Portion oder "Uhrzeit egal"; Gesundheit: Medikamente mit Dosierung und Häufigkeit (drei Felder) oder "Nimmt keine Medikamente"/"Nicht bekannt", bekannte Krankheiten & Allergien oder "Keine Krankheiten"/"Nicht bekannt"; Haustierarzt (Praxis, Adresse, Telefon); bis zu zwei Halter*innen (Name, Geburtsdatum, Wohnhaft in, Telefon), gegendert mit Sternchen; Wichtige weitere Infos.
+- Felder in dieser Reihenfolge: Hundename, Geburtstag (Alter wird berechnet), Geschlecht (Rüde/Hündin zum Antippen, dazu "Kastriert"), Rasse, Chip-Nummer; bis zu zwei Halter*innen (Name, Geburtsdatum, Wohnhaft in, Telefon), gegendert mit Sternchen; Fütterung: "Welches Futter?", "Futtermenge pro Tag", Anzahl Portionen, eine Uhrzeit je Portion oder "Uhrzeit egal"; Gesundheit: zuerst "Bekannte Krankheiten oder Allergien?", dann "Nimmt Medikamente?", jeweils Ja / Nein / Nicht bekannt – nur bei "Ja" klappen die Felder auf (Krankheiten: ein Textfeld; Medikamente: Welche, Dosierung, Häufigkeit); Haustierarzt (Praxis, Adresse, Telefon); "Notfallkontakt" zum Aufklappen (Name, Adresse, Telefon); Sonstiges: Wichtige weitere Infos.
 - Diese weiteren Angaben liegen im Hund unter `details` (siehe `src/data/dog-details.ts`), auf dem Server in der Spalte `dogs.details`.
 - Profilbild: nach dem Aufnehmen/Auswählen und über "Ausschnitt ändern" eigenes Zuschneide-Fenster (verschieben, zoomen), funktioniert auch im Web.
 - "Als PDF teilen": Vorschau, dann ein Knopf "PDF teilen", der das Teilen-Menü des Handys öffnet (dort WhatsApp oder E-Mail wählen). Im Web: Drucken bzw. als PDF speichern.
@@ -97,7 +99,7 @@ Hundeprofil, Erinnerungen, Benachrichtigungen, Gemeinsam verwalten, Meine Hunde,
 Hund wechseln (Kennzeichnung "dein Hund" / "mit dir geteilt"), neuen Hund hinzufügen.
 
 ### Gemeinsam verwalten
-Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen" und "Später". Mit Konto: Personen sehen, per E-Mail einladen, entfernen. Nur die Besitzerperson lädt ein und entfernt.
+Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen", "Mit vorhandenem Konto anmelden" und "Später". Mit Konto: Personen sehen, per E-Mail einladen, entfernen. Nur die Besitzerperson lädt ein und entfernt.
 
 ### Passwortfelder
 Jedes Passwortfeld hat einen Augen-Knopf zum Anzeigen/Verbergen.

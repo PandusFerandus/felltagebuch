@@ -4,13 +4,13 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BellIcon, CheckIcon } from '@/components/icons';
-import { PrimaryButton, ScreenHeader } from '@/components/ui';
+import { PrimaryButton, ScreenHeader, SecondaryButton } from '@/components/ui';
 import { useAppData } from '@/data/app-data';
 import { catalogFor, type Category } from '@/data/catalog';
 import { isDateKey, longDate } from '@/data/dates';
-import { formatWeight, itemsForCategory, sameItem, toggleItem, type Draft } from '@/data/entry-logic';
+import { chipLabels, formatWeight, sameItem, toggleItem, type Draft } from '@/data/entry-logic';
 import { remindersOn, reminderTitle, repeatLabel } from '@/data/reminders';
-import type { CategoryId, DateKey, DayEntry, Dog, SelectedItem } from '@/data/types';
+import type { CategoryId, CustomItem, DateKey, DayEntry, Dog, SelectedItem } from '@/data/types';
 import { useToday } from '@/data/use-today';
 import { colors, fonts, radius } from '@/theme';
 
@@ -32,7 +32,7 @@ export default function DayEntryScreen() {
 }
 
 function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today: DateKey; entry: DayEntry | undefined }) {
-  const { customItems, saveDay, addCustomItem, setFlash, reminders } = useAppData();
+  const { customItems, saveDay, addCustomItem, removeCustomItem, setFlash, reminders } = useAppData();
   const future = date > today;
   const [draft, setDraft] = useState<Draft>(() => ({
     items: entry?.items ?? [],
@@ -43,6 +43,7 @@ function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today
   const [newName, setNewName] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState<CustomItem | null>(null);
 
   const title = date === today ? `Heute, ${longDate(date, today)}` : future ? `Termin: ${longDate(date, today)}` : longDate(date, today);
   const categories = catalogFor(dog.species).filter((c) => !future || c.id === 'events');
@@ -68,6 +69,17 @@ function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today
     } catch {
       setMsg('Das hat nicht geklappt. Bitte versuch es noch einmal.');
     }
+  }
+
+  async function confirmRemove() {
+    if (!removing) return;
+    try {
+      await removeCustomItem(removing.id);
+      setMsg(`„${removing.label}“ ist aus deiner Liste entfernt. Frühere Einträge bleiben erhalten.`);
+    } catch {
+      setMsg('Das hat nicht geklappt. Bitte versuch es noch einmal.');
+    }
+    setRemoving(null);
   }
 
   async function save() {
@@ -102,12 +114,22 @@ function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today
             <CategorySection
               key={c.id}
               category={c}
-              labels={itemsForCategory(dog.species, c.id, customItems)}
+              labels={chipLabels(dog.species, c.id, customItems, draft.items)}
+              ownItems={customItems.filter((i) => i.species === dog.species && i.category === c.id)}
+              removing={removing?.category === c.id ? removing : null}
+              onRemove={(item) => {
+                setRemoving(item);
+                setAdding(null);
+                setMsg(null);
+              }}
+              onConfirmRemove={confirmRemove}
+              onCancelRemove={() => setRemoving(null)}
               selected={draft.items}
               onToggle={(item) => update({ items: toggleItem(draft.items, item) })}
               adding={adding === c.id}
               onStartAdd={() => {
                 setAdding(c.id);
+                setRemoving(null);
                 setNewName('');
                 setMsg(null);
               }}
@@ -197,6 +219,12 @@ function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today
 type SectionProps = {
   category: Category;
   labels: string[];
+  /** Eigene Punkte dieser Kategorie; sie bekommen ein x zum Entfernen */
+  ownItems: CustomItem[];
+  removing: CustomItem | null;
+  onRemove(item: CustomItem): void;
+  onConfirmRemove(): void;
+  onCancelRemove(): void;
   selected: SelectedItem[];
   onToggle(item: SelectedItem): void;
   adding: boolean;
@@ -206,7 +234,10 @@ type SectionProps = {
   onConfirmAdd(): void;
 };
 
-function CategorySection({ category, labels, selected, onToggle, adding, onStartAdd, newName, onChangeName, onConfirmAdd }: SectionProps) {
+function CategorySection({
+  category, labels, ownItems, removing, onRemove, onConfirmRemove, onCancelRemove,
+  selected, onToggle, adding, onStartAdd, newName, onChangeName, onConfirmAdd,
+}: SectionProps) {
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
@@ -219,17 +250,32 @@ function CategorySection({ category, labels, selected, onToggle, adding, onStart
         {labels.map((label) => {
           const item = { category: category.id, label };
           const on = selected.some((i) => sameItem(i, item));
-          return (
+          const own = ownItems.find((o) => o.label === label);
+          const chip = (
             <Pressable
               key={label}
               role="checkbox"
               aria-checked={on}
               aria-label={label}
               onPress={() => onToggle(item)}
-              style={[styles.chip, on && styles.chipOn]}>
+              style={[styles.chip, on && styles.chipOn, own && styles.chipOwn]}>
               {on && <CheckIcon />}
               <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
             </Pressable>
+          );
+          if (!own) return chip;
+          return (
+            <View key={label} style={[styles.ownChip, on && styles.chipOn]}>
+              {chip}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${label} aus der Liste entfernen`}
+                hitSlop={6}
+                onPress={() => onRemove(own)}
+                style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}>
+                <Text style={[styles.removeText, on && styles.chipTextOn]}>×</Text>
+              </Pressable>
+            </View>
           );
         })}
         {!adding && (
@@ -238,6 +284,17 @@ function CategorySection({ category, labels, selected, onToggle, adding, onStart
           </Pressable>
         )}
       </View>
+      {removing && (
+        <View style={styles.removeBox}>
+          <Text role="alert" style={styles.removeQuestion}>
+            „{removing.label}“ aus deiner Liste entfernen? Frühere Einträge mit diesem Punkt bleiben erhalten.
+          </Text>
+          <View style={styles.removeActions}>
+            <PrimaryButton small label="Entfernen" onPress={onConfirmRemove} />
+            <SecondaryButton label="Abbrechen" onPress={onCancelRemove} />
+          </View>
+        </View>
+      )}
       {adding && (
         <View style={styles.addRow}>
           <TextInput
@@ -298,6 +355,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  // Eigener Punkt: Rahmen liegt außen um Name und x
+  ownChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  chipOwn: { borderWidth: 0, backgroundColor: 'transparent', paddingRight: 4 },
+  removeButton: { minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingRight: 6 },
+  removeText: { fontFamily: fonts.extraBold, fontSize: 22, lineHeight: 24, color: colors.textMuted },
+  removeBox: { gap: 8, padding: 12, borderRadius: radius.small, backgroundColor: colors.surfaceLight },
+  removeQuestion: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
+  removeActions: { gap: 8 },
   chipText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
   chipTextOn: { color: colors.onPrimary },
   addChip: {

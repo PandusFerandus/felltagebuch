@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  findExistingItem, formatWeight, itemsForCategory, parseWeight, prepareEntry, toggleItem,
+  chipLabels, findExistingItem, formatWeight, itemsForCategory, parseWeight, prepareEntry, toggleItem,
 } from '../entry-logic';
 import type { CustomItem } from '../types';
 
@@ -85,5 +85,20 @@ describe('Speichern vorbereiten', () => {
       kind: 'save', items: [ev], weightKg: null, note: 'Kontrolle',
     });
     expect(prepareEntry({ items: [sk], weight: '24,6', note: '' }, { future: true, exists: true })).toEqual({ kind: 'delete' });
+  });
+});
+
+describe('Punkte zum Antippen', () => {
+  it('zeigt an einem Tag auch ausgewählte Punkte, die nicht mehr in der Liste stehen', () => {
+    const selected = [
+      { category: 'digestion' as const, label: 'Husten' },
+      { category: 'digestion' as const, label: 'Durchfall' },
+    ];
+    const labels = chipLabels('dog', 'digestion', custom, selected);
+    expect(labels).toContain('Kein Kotabsatz');
+    expect(labels).not.toContain('Kein Haufen');
+    expect(labels.filter((l) => l === 'Durchfall')).toHaveLength(1);
+    expect(labels[labels.length - 1]).toBe('Husten');
+    expect(chipLabels('dog', 'skin', custom, selected)).toEqual(itemsForCategory('dog', 'skin', custom));
   });
 });

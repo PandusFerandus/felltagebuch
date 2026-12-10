@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { emptyDetails, feedingSummary, normalizeDetails, parseTime } from '../dog-details';
+import { emptyDetails, feedingSummary, normalizeDetails, parseTime, sexSummary } from '../dog-details';
 
 describe('Uhrzeiten', () => {
   it('versteht verschiedene Schreibweisen', () => {
@@ -38,6 +38,22 @@ describe('Weitere Profilangaben', () => {
     expect(d.keepers.map((k) => k.name)).toEqual(['A', 'B']);
     expect(d.keepers[0].birthday).toBe('');
     expect(normalizeDetails({ feedingPortions: 0, feedingTimes: ['07:00'] }).feedingTimes).toEqual([]);
+  });
+
+  it('übernimmt Geschlecht, "Ja" und Notfallkontakt', () => {
+    const d = normalizeDetails({
+      sex: 'male',
+      neutered: true,
+      medicationStatus: 'yes',
+      emergencyContact: { name: 'Carla', address: 42, phone: '0170' },
+    });
+    expect(d.sex).toBe('male');
+    expect(d.neutered).toBe(true);
+    expect(d.medicationStatus).toBe('yes');
+    expect(d.emergencyContact).toEqual({ name: 'Carla', address: '', phone: '0170' });
+    expect(normalizeDetails({ sex: 'divers', neutered: 'ja' })).toMatchObject({ sex: '', neutered: false });
+    expect(sexSummary({ sex: 'female', neutered: false })).toBe('Hündin');
+    expect(sexSummary({ sex: '', neutered: true })).toBe('kastriert');
   });
 
   it('fasst die Fütterung zusammen', () => {

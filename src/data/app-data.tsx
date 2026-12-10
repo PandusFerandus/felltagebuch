@@ -66,6 +66,8 @@ type AppData = {
    */
   saveDay(date: DateKey, draft: Draft, future: boolean): Promise<{ result: 'saved' | 'deleted' } | { error: string }>;
   addCustomItem(category: CategoryId, label: string): Promise<{ item: SelectedItem; existed: boolean }>;
+  /** Entfernt einen eigenen Punkt aus der Liste; frühere Einträge bleiben. */
+  removeCustomItem(id: string): Promise<void>;
   updateDog(id: string, changes: Partial<Omit<Dog, 'id' | 'species' | 'createdAt' | 'updatedAt'>>): Promise<Dog>;
   /** Ohne Konto: löscht alle Daten auf diesem Gerät. */
   deleteAllData(): Promise<void>;
@@ -354,6 +356,15 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
         if (created) await markChanged([{ kind: 'custom', id: created.id }]);
       }
       return res;
+    },
+    [store, markChanged],
+  );
+
+  const removeCustomItem = useCallback<AppData['removeCustomItem']>(
+    async (id) => {
+      await store.removeCustomItem(id);
+      setCustomItems(await store.listCustomItems());
+      await markChanged([{ kind: 'custom', id }]);
     },
     [store, markChanged],
   );
@@ -674,6 +685,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
       selectDog,
       saveDay,
       addCustomItem,
+      removeCustomItem,
       updateDog,
       deleteAllData,
       flash,
@@ -699,7 +711,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     }),
     [
       loading, error, mode, account, waitingForFirstSync, guestDataQuestion, dogs, activeDogId, entries, customItems,
-      reminders, saveReminder, deleteReminder, completeReminder, deviceOptions, setDeviceOptions, setReminderCalendar, createDog, selectDog, saveDay, addCustomItem, updateDog, deleteAllData, flash, startGuest, signIn, signUp, verifyCode,
+      reminders, saveReminder, deleteReminder, completeReminder, deviceOptions, setDeviceOptions, setReminderCalendar, createDog, selectDog, saveDay, addCustomItem, removeCustomItem, updateDog, deleteAllData, flash, startGuest, signIn, signUp, verifyCode,
       resendCode, requestPasswordReset, setNewPassword, answerGuestData, signOut, deleteAccount, sync, runSync, notices,
       invites, refreshInvites, acceptInvite, declineInvite,
     ],

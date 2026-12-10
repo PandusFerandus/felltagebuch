@@ -1,4 +1,4 @@
-import { catalogFor } from './catalog';
+import { catalogFor, currentLabel } from './catalog';
 import type { CategoryId, CustomItem, SelectedItem, Species } from './types';
 
 export type WeightResult = { ok: true; value: number | null } | { ok: false; message: string };
@@ -30,12 +30,27 @@ export function itemsForCategory(species: Species, category: CategoryId, custom:
 }
 
 /**
+ * Punkte zum Antippen für einen Tag: die Liste der Kategorie und dazu Punkte, die an diesem Tag
+ * ausgewählt sind, aber nicht mehr in der Liste stehen (z. B. ein entfernter eigener Punkt).
+ */
+export function chipLabels(species: Species, category: CategoryId, custom: CustomItem[], selected: SelectedItem[]): string[] {
+  const list = itemsForCategory(species, category, custom);
+  const extra = selected.filter((i) => i.category === category && !list.includes(i.label)).map((i) => i.label);
+  return [...list, ...extra.filter((l, n) => extra.indexOf(l) === n)];
+}
+
+/**
  * Sucht einen vorhandenen Punkt mit gleichem Namen (Groß-/Kleinschreibung egal),
  * in allen Kategorien, im Katalog und bei den eigenen Punkten.
  */
 export function findExistingItem(species: Species, label: string, custom: CustomItem[]): SelectedItem | null {
   const wanted = label.trim().toLocaleLowerCase('de');
   if (!wanted) return null;
+  for (const c of catalogFor(species)) {
+    // Alter Name eines umbenannten Punktes, z. B. "Kein Haufen" → "Kein Kotabsatz"
+    const renamed = currentLabel(species, c.id, label.trim().replace(/\s+/g, ' '));
+    if (renamed !== label.trim().replace(/\s+/g, ' ')) return { category: c.id, label: renamed };
+  }
   for (const c of catalogFor(species)) {
     for (const l of itemsForCategory(species, c.id, custom)) {
       if (l.toLocaleLowerCase('de') === wanted) return { category: c.id, label: l };

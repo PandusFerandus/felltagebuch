@@ -75,6 +75,10 @@ export const supabaseRemote: RemoteApi = {
     if (res.error && res.error.code !== '23505') check(res);
   },
 
+  async deleteCustomItem(id) {
+    check(await supabase.from('custom_items').delete().eq('id', id));
+  },
+
   async listReminders(dogId) {
     return check(
       await supabase

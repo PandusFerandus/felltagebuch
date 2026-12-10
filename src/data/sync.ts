@@ -220,6 +220,9 @@ export async function syncOnce(local: LocalStore, remote: RemoteApi, userId: str
       const item = custom.get(op.id);
       if (item) {
         await remote.insertCustomItem({ id: item.id, species: item.species, category: item.category, label: item.label, created_at: item.createdAt });
+      } else {
+        // Auf diesem Gerät aus der Liste entfernt – auch auf dem Server entfernen.
+        await remote.deleteCustomItem(op.id);
       }
       done.add(opKey(op));
     } else {
