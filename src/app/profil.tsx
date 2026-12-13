@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
-import { CameraIcon, ChevronDownIcon } from '@/components/icons';
+import { CameraIcon } from '@/components/icons';
 import { PhotoCropper } from '@/components/photo-cropper';
 import { PhotoSheet } from '@/components/photo-sheet';
 import { Card, ChoiceChip, Field, PrimaryButton, ScreenHeader, SecondaryButton, StatusMessage } from '@/components/ui';
@@ -221,6 +221,8 @@ function ProfileForm({ dog }: { dog: Dog }) {
 
   async function choosePhoto(source: 'camera' | 'library') {
     setSheet(false);
+    // Erst warten, bis die Auswahl geschlossen ist – sonst öffnet iOS die Mediathek bzw. Kamera nicht.
+    await waitForSheetClose();
     const res = await pickImage(source);
     if (res.kind === 'cancelled') return;
     if (res.kind === 'error') {
@@ -235,7 +237,7 @@ function ProfileForm({ dog }: { dog: Dog }) {
     try {
       const image = await measure(dog.photo);
       // Kurz warten, bis die Auswahl geschlossen ist (sonst öffnet iOS das nächste Fenster nicht).
-      await new Promise((r) => setTimeout(r, 350));
+      await waitForSheetClose();
       setCropImage(image);
     } catch {
       setMsg('Das Profilbild konnte nicht geöffnet werden.');
@@ -425,23 +427,25 @@ function ProfileForm({ dog }: { dog: Dog }) {
           <Field label="Adresse" value={form.vetAddress} onChangeText={set('vetAddress')} multiline maxLength={200} />
           <Field label="Telefon" value={form.vetPhone} onChangeText={set('vetPhone')} keyboardType="phone-pad" maxLength={40} />
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: emergencyOpen }}
-            onPress={() => setEmergencyOpen((o) => !o)}
-            style={({ pressed }) => [styles.expander, pressed && styles.pressed]}>
-            <Text style={styles.expanderText}>Notfallkontakt</Text>
-            <View style={emergencyOpen ? styles.chevronOpen : undefined}>
-              <ChevronDownIcon />
-            </View>
-          </Pressable>
-          {emergencyOpen && (
-            <>
+          {emergencyOpen ? (
+            <View style={styles.keeper}>
+              <Text accessibilityRole="header" style={styles.section}>
+                Notfallkontakt
+              </Text>
               <Text style={styles.hint}>Wer soll im Notfall angerufen werden, wenn du nicht erreichbar bist?</Text>
               <Field label="Name" value={form.emergencyName} onChangeText={set('emergencyName')} autoCapitalize="words" maxLength={80} />
               <Field label="Adresse" value={form.emergencyAddress} onChangeText={set('emergencyAddress')} multiline placeholder="Straße, PLZ Ort" maxLength={200} />
               <Field label="Telefon" value={form.emergencyPhone} onChangeText={set('emergencyPhone')} keyboardType="phone-pad" maxLength={40} />
-            </>
+              <SecondaryButton
+                label="Notfallkontakt entfernen"
+                onPress={() => {
+                  change((f) => ({ ...f, emergencyName: '', emergencyAddress: '', emergencyPhone: '' }));
+                  setEmergencyOpen(false);
+                }}
+              />
+            </View>
+          ) : (
+            <SecondaryButton label="Notfallkontakt hinzufügen" onPress={() => setEmergencyOpen(true)} />
           )}
 
           <Text accessibilityRole="header" style={styles.section}>
@@ -478,6 +482,11 @@ function ProfileForm({ dog }: { dog: Dog }) {
       <PhotoCropper image={cropImage} busy={cropping} onCancel={() => setCropImage(null)} onDone={applyCrop} />
     </SafeAreaView>
   );
+}
+
+/** iOS öffnet kein neues Fenster (Mediathek, Kamera, Zuschneiden), solange die Auswahl noch zugeht. */
+function waitForSheetClose() {
+  return new Promise((resolve) => setTimeout(resolve, Platform.OS === 'ios' ? 600 : 350));
 }
 
 function StatusChoice({ value, onChange }: { value: KnownStatus; onChange(v: Exclude<KnownStatus, ''>): void }) {
@@ -542,20 +551,6 @@ const styles = StyleSheet.create({
   stepDisabled: { opacity: 0.45 },
   stepButtonText: { fontFamily: fonts.extraBold, fontSize: 24, color: colors.primary, lineHeight: 28 },
   confirmText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
-  expander: {
-    minHeight: 52,
-    marginTop: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    borderRadius: 16,
-    backgroundColor: colors.card,
-    borderWidth: 2,
-    borderColor: colors.border,
-  },
-  expanderText: { fontFamily: fonts.extraBold, fontSize: 17, color: colors.text },
-  chevronOpen: { transform: [{ rotate: '180deg' }] },
   pressed: { opacity: 0.8 },
   footer: { gap: 8, paddingTop: 10, paddingHorizontal: 16, paddingBottom: 24 },
 });

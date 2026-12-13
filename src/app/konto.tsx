@@ -7,15 +7,8 @@ import { Card, PrimaryButton, ScreenHeader, SecondaryButton, StatusMessage } fro
 import { useAppData } from '@/data/app-data';
 import { colors, fonts } from '@/theme';
 
-function syncLine(lastSyncAt: string | null): string {
-  if (!lastSyncAt) return 'Noch nicht abgeglichen.';
-  const d = new Date(lastSyncAt);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `Zuletzt abgeglichen: ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())} Uhr`;
-}
-
 export default function AccountScreen() {
-  const { account, deleteAllData, signOut, deleteAccount, sync, syncNow } = useAppData();
+  const { account, deleteAllData, signOut, deleteAccount } = useAppData();
   const [msg, setMsg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'delete-all' | 'delete-account' | 'logout-pending' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,18 +70,6 @@ export default function AccountScreen() {
           <Text style={styles.text}>{account.email}</Text>
         </Card>
 
-        <Card>
-          <Text style={styles.label}>Abgleich</Text>
-          <Text style={styles.text}>{sync.syncing ? 'Wird gerade abgeglichen …' : syncLine(sync.lastSyncAt)}</Text>
-          {sync.pending > 0 && (
-            <Text style={styles.text}>
-              {sync.pending === 1 ? '1 Änderung wartet' : `${sync.pending} Änderungen warten`} auf die Übertragung.
-            </Text>
-          )}
-          {sync.offline && <Text style={styles.text}>Gerade keine Verbindung zum Server. Deine Einträge werden später übertragen.</Text>}
-          <SecondaryButton label="Jetzt abgleichen" onPress={() => void syncNow()} />
-        </Card>
-
         {msg != null && <StatusMessage>{msg}</StatusMessage>}
 
         {confirm === null && (
@@ -115,8 +96,8 @@ export default function AccountScreen() {
           <Card>
             <Text style={styles.title}>Noch nicht alles übertragen</Text>
             <Text style={styles.text}>
-              Einige Änderungen sind noch nicht auf dem Server. Verbinde dich mit dem Internet und tippe auf „Jetzt abgleichen“. Meldest du
-              dich jetzt ab, gehen diese Änderungen verloren.
+              Einige Änderungen sind noch nicht auf dem Server. Verbinde dich mit dem Internet und versuch es dann noch einmal – sie werden
+              automatisch übertragen. Meldest du dich jetzt ab, gehen diese Änderungen verloren.
             </Text>
             <PrimaryButton small label="Abbrechen" onPress={() => setConfirm(null)} />
             <SecondaryButton label="Trotzdem abmelden" onPress={() => run(async () => (await signOut(true), true))} />

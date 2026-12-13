@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BellIcon } from '@/components/icons';
+import { BellIcon, LineIcon } from '@/components/icons';
 import { MonthNav } from '@/components/month-nav';
 import { PrimaryButton, ScreenHeader, StatusMessage } from '@/components/ui';
 import { useAppData } from '@/data/app-data';
@@ -152,6 +152,29 @@ export default function CalendarScreen() {
             style={styles.detailButton}
           />
         </View>
+
+        <View style={styles.tiles}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setFlash(null);
+              router.push('/verlauf');
+            }}
+            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+            <LineIcon d="M4 18l5-6 4 3 7-9" />
+            <Text style={styles.tileText}>Verlauf</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setFlash(null);
+              router.push('/export');
+            }}
+            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+            <LineIcon d="M12 3v12M7 10l5 5 5-5M5 20h14" />
+            <Text style={styles.tileText}>Export</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -179,6 +202,19 @@ const styles = StyleSheet.create({
   detailTitle: { fontFamily: fonts.extraBold, fontSize: 17, color: colors.text },
   detailLine: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   detailButton: { marginTop: 6 },
+  tiles: { flexDirection: 'row', gap: 8 },
+  tile: {
+    flex: 1,
+    minHeight: 72,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  tileText: { fontFamily: fonts.extraBold, fontSize: 15, color: colors.text },
+  pressed: { opacity: 0.8 },
   reminderLine: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
   reminderText: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.reminder },
 });
