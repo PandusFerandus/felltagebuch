@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card, Field, PrimaryButton, ScreenHeader, SecondaryButton, StatusMessage } from '@/components/ui';
-import { useAppData } from '@/data/app-data';
+import { Card, ChoiceChip, Field, PrimaryButton, ScreenHeader, SecondaryButton, StatusMessage } from '@/components/ui';
+import { isOwnDog, useAppData } from '@/data/app-data';
 import { authMessage, isValidEmail } from '@/data/auth-messages';
 import type { PendingInvite, Person } from '@/data/remote';
 import { deleteInvite, dogPeople, inviteByEmail, pendingInvites, removeMember } from '@/data/remote-supabase';
@@ -35,13 +35,137 @@ export default function SharedScreen() {
       </SafeAreaView>
     );
   }
-  return <Members dogId={activeDog.id} dogName={activeDog.name} myId={account.id} myEmail={account.email} onChanged={syncNow} onBack={back} />;
+  return <Sharing myId={account.id} myEmail={account.email} onChanged={syncNow} onBack={back} />;
 }
 
-function Members({ dogId, dogName, myId, myEmail, onChanged, onBack }: { dogId: string; dogName: string; myId: string; myEmail: string; onChanged(): Promise<void>; onBack(): void }) {
+/** Text für das Teilen-Menü: Die App verschickt selbst keine E-Mail, deshalb sagt man der Person so Bescheid. */
+function inviteMessage(dogNames: string[], email: string): string {
+  const names = dogNames.length > 1 ? `${dogNames.slice(0, -1).join(', ')} und ${dogNames[dogNames.length - 1]}` : dogNames[0];
+  return (
+    `Hallo! Ich habe dich im Felltagebuch eingeladen, ${names} mit mir zu verwalten. ` +
+    `Lade dir die App Felltagebuch herunter und erstelle ein Konto mit dieser E-Mail-Adresse: ${email} – ` +
+    'dann erscheint die Einladung direkt in der App.'
+  );
+}
+
+function Sharing({ myId, myEmail, onChanged, onBack }: { myId: string; myEmail: string; onChanged(): Promise<void>; onBack(): void }) {
+  const { dogs, activeDog, account } = useAppData();
+  const ownDogs = dogs.filter((d) => isOwnDog(d, account));
+  const [selected, setSelected] = useState<string[]>(() =>
+    activeDog && isOwnDog(activeDog, account) ? [activeDog.id] : ownDogs.map((d) => d.id),
+  );
+  const [email, setEmail] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [lastInvite, setLastInvite] = useState<{ email: string; names: string[] } | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const toggle = (id: string) => setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+
+  async function invite() {
+    const clean = email.trim().toLowerCase();
+    setLastInvite(null);
+    if (!isValidEmail(clean)) return setMsg('Bitte gib eine gültige E-Mail-Adresse ein.');
+    if (clean === myEmail.toLowerCase()) return setMsg('Das ist deine eigene E-Mail-Adresse.');
+    const chosen = ownDogs.filter((d) => selected.includes(d.id));
+    if (chosen.length === 0) return setMsg('Bitte wähle mindestens einen Hund aus.');
+    setBusy(true);
+    try {
+      const invited: string[] = [];
+      for (const dog of chosen) {
+        const people = await dogPeople(dog.id);
+        if (people.some((p) => p.email.toLowerCase() === clean)) continue;
+        const res = await inviteByEmail(dog.id, clean);
+        if (res === 'ok') invited.push(dog.name);
+      }
+      setEmail('');
+      setReloadKey((k) => k + 1);
+      if (invited.length === 0) {
+        setMsg('Diese Person ist für die gewählten Hunde schon eingeladen oder verwaltet schon mit.');
+      } else {
+        setMsg(
+          `Eingeladen für ${invited.join(', ')}. Felltagebuch verschickt selbst keine E-Mail – schick der Person am besten gleich eine Nachricht. ` +
+            `Die Einladung erscheint, sobald sie sich mit ${clean} anmeldet.`,
+        );
+        setLastInvite({ email: clean, names: invited });
+      }
+    } catch (e) {
+      setMsg(authMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function shareInvite() {
+    if (!lastInvite) return;
+    try {
+      await Share.share({ message: inviteMessage(lastInvite.names, lastInvite.email) });
+    } catch {
+      setMsg('Das Teilen hat nicht geklappt. Du kannst der Person auch selbst Bescheid sagen.');
+    }
+  }
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <ScreenHeader title="Gemeinsam verwalten" onBack={onBack} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {dogs.map((d) => (
+          <DogPeople
+            key={`${d.id}:${reloadKey}`}
+            dogId={d.id}
+            dogName={d.name}
+            myId={myId}
+            onChanged={onChanged}
+          />
+        ))}
+
+        {ownDogs.length > 0 ? (
+          <View style={styles.inviteBox}>
+            <Text accessibilityRole="header" style={styles.title}>
+              Neue Person einladen
+            </Text>
+            <Field
+              label="E-Mail-Adresse der Person"
+              value={email}
+              onChangeText={(t) => {
+                setEmail(t);
+                setMsg(null);
+                setLastInvite(null);
+              }}
+              placeholder="name@beispiel.de"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            {ownDogs.length > 1 && (
+              <>
+                <Text style={styles.text}>Welche Hunde soll die Person mitverwalten?</Text>
+                <View style={styles.chips}>
+                  {ownDogs.map((d) => (
+                    <ChoiceChip key={d.id} label={d.name} selected={selected.includes(d.id)} onPress={() => toggle(d.id)} />
+                  ))}
+                </View>
+              </>
+            )}
+            {msg != null && <StatusMessage>{msg}</StatusMessage>}
+            <PrimaryButton small label="Einladen" onPress={invite} disabled={busy} />
+            {lastInvite && <SecondaryButton label="Nachricht an die Person schicken" onPress={shareInvite} />}
+          </View>
+        ) : (
+          <>
+            {msg != null && <StatusMessage>{msg}</StatusMessage>}
+            <Text style={styles.hint}>Nur die Besitzerperson eines Hundes kann einladen oder entfernen.</Text>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/** Personen und offene Einladungen eines Hundes, mit Entfernen bzw. Zurückziehen für die Besitzerperson. */
+function DogPeople({ dogId, dogName, myId, onChanged }: { dogId: string; dogName: string; myId: string; onChanged(): Promise<void> }) {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [invites, setInvites] = useState<PendingInvite[]>([]);
-  const [email, setEmail] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -61,28 +185,6 @@ function Members({ dogId, dogName, myId, myEmail, onChanged, onBack }: { dogId: 
   useEffect(() => {
     void load();
   }, [load]);
-
-  async function invite() {
-    const clean = email.trim().toLowerCase();
-    if (!isValidEmail(clean)) return setMsg('Bitte gib eine gültige E-Mail-Adresse ein.');
-    if (clean === myEmail.toLowerCase()) return setMsg('Das ist deine eigene E-Mail-Adresse.');
-    if (people?.some((p) => p.email.toLowerCase() === clean)) return setMsg('Diese Person verwaltet schon mit.');
-    setBusy(true);
-    try {
-      const res = await inviteByEmail(dogId, clean);
-      setEmail('');
-      setMsg(
-        res === 'exists'
-          ? 'Diese Person ist schon eingeladen.'
-          : `Eingeladen. Die Einladung erscheint, sobald sich die Person mit ${clean} in Felltagebuch anmeldet. Sag ihr am besten Bescheid.`,
-      );
-      await load();
-    } catch (e) {
-      setMsg(authMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function remove(userId: string) {
     setBusy(true);
@@ -109,66 +211,47 @@ function Members({ dogId, dogName, myId, myEmail, onChanged, onBack }: { dogId: 
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <ScreenHeader title="Gemeinsam verwalten" onBack={onBack} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.text}>Wer kann {dogName} sehen und eintragen?</Text>
-        {people === null && <ActivityIndicator color={colors.primary} accessibilityLabel="Wird geladen" />}
-        {people?.map((p) => (
-          <View key={p.userId} style={styles.person}>
-            <View style={styles.personText}>
-              <Text style={styles.personName}>{p.userId === myId ? `${p.name || p.email} (du)` : p.name || p.email}</Text>
-              <Text style={styles.personRole}>{p.role === 'owner' ? 'Besitzer:in' : 'Verwaltet mit'}</Text>
-            </View>
-            {isOwner && p.role !== 'owner' && (
-              <Pressable accessibilityRole="button" accessibilityLabel={`${p.name || p.email} entfernen`} onPress={() => setConfirm(p.userId)} style={styles.small}>
-                <Text style={styles.smallText}>Entfernen</Text>
-              </Pressable>
-            )}
-            {confirm === p.userId && (
-              <View style={styles.confirm}>
-                <Text style={styles.text}>{p.name || p.email} entfernen? Die Person sieht {dogName} dann nicht mehr.</Text>
-                <PrimaryButton small label="Ja, entfernen" onPress={() => remove(p.userId)} disabled={busy} />
-                <SecondaryButton label="Abbrechen" onPress={() => setConfirm(null)} />
-              </View>
-            )}
+    <Card style={styles.dogCard}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {dogName}
+      </Text>
+      {people === null && <ActivityIndicator color={colors.primary} accessibilityLabel="Wird geladen" />}
+      {people?.map((p) => (
+        <View key={p.userId} style={styles.person}>
+          <View style={styles.personText}>
+            <Text style={styles.personName}>{p.userId === myId ? `${p.name || p.email} (du)` : p.name || p.email}</Text>
+            <Text style={styles.personRole}>{p.role === 'owner' ? 'Besitzer*in' : 'Verwaltet mit'}</Text>
           </View>
-        ))}
-        {invites.map((i) => (
-          <View key={i.id} style={styles.person}>
-            <View style={styles.personText}>
-              <Text style={styles.personName}>{i.email}</Text>
-              <Text style={styles.personRole}>Eingeladen</Text>
-            </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Einladung an ${i.email} zurückziehen`} onPress={() => cancelInvite(i.id)} style={styles.small}>
-              <Text style={styles.smallText}>Zurückziehen</Text>
+          {isOwner && p.role !== 'owner' && (
+            <Pressable accessibilityRole="button" accessibilityLabel={`${p.name || p.email} entfernen`} onPress={() => setConfirm(p.userId)} style={styles.small}>
+              <Text style={styles.smallText}>Entfernen</Text>
             </Pressable>
+          )}
+          {confirm === p.userId && (
+            <View style={styles.confirm}>
+              <Text style={styles.text}>{p.name || p.email} entfernen? Die Person sieht {dogName} dann nicht mehr.</Text>
+              <PrimaryButton small label="Ja, entfernen" onPress={() => remove(p.userId)} disabled={busy} />
+              <SecondaryButton label="Abbrechen" onPress={() => setConfirm(null)} />
+            </View>
+          )}
+        </View>
+      ))}
+      {invites.map((i) => (
+        <View key={i.id} style={styles.person}>
+          <View style={styles.personText}>
+            <Text style={styles.personName}>{i.email}</Text>
+            <Text style={styles.personRole}>Eingeladen, noch nicht angenommen</Text>
           </View>
-        ))}
-
-        {msg != null && <StatusMessage>{msg}</StatusMessage>}
-
-        {people !== null && people.length > 0 && isOwner && (
-          <View style={styles.inviteBox}>
-            <Field
-              label="Person per E-Mail einladen"
-              value={email}
-              onChangeText={(t) => {
-                setEmail(t);
-                setMsg(null);
-              }}
-              placeholder="name@beispiel.de"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              onSubmitEditing={invite}
-            />
-            <PrimaryButton small label="Einladen" onPress={invite} disabled={busy} />
-          </View>
-        )}
-        {people !== null && people.length > 0 && !isOwner && <Text style={styles.hint}>Nur die Besitzerperson kann einladen oder entfernen.</Text>}
-      </ScrollView>
-    </SafeAreaView>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Einladung an ${i.email} zurückziehen`} onPress={() => cancelInvite(i.id)} style={styles.small}>
+            <Text style={styles.smallText}>Zurückziehen</Text>
+          </Pressable>
+        </View>
+      ))}
+      {people !== null && people.length <= 1 && invites.length === 0 && msg == null && (
+        <Text style={styles.hint}>Bisher verwaltest nur du {dogName}.</Text>
+      )}
+      {msg != null && <StatusMessage>{msg}</StatusMessage>}
+    </Card>
   );
 }
 
@@ -178,7 +261,9 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.extraBold, fontSize: 18, color: colors.text },
   text: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   hint: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
-  person: { backgroundColor: colors.card, borderRadius: radius.card - 2, padding: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  dogCard: { gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  person: { backgroundColor: colors.background, borderRadius: radius.card - 2, padding: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   personText: { flex: 1, minWidth: 160, gap: 2 },
   personName: { fontFamily: fonts.extraBold, fontSize: 16, color: colors.text },
   personRole: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted },

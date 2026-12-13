@@ -96,19 +96,19 @@ Für den gewählten Zeitraum eine Tabelle als PDF: Hundename, Rasse und Alter, Z
 - Daten: `src/data/reminders.ts`, Server-Tabelle `reminders` (gelöschte bleiben als Vermerk), Abgleich wie bei den Einträgen.
 
 ### Einstellungen
-Hundeprofil, Erinnerungen, Benachrichtigungen, Gemeinsam verwalten, Meine Hunde, Mein Konto.
+Hundeprofil, Erinnerungen, Benachrichtigungen, Gemeinsam verwalten, Meine Hunde, Mein Konto. Datenschutz und Impressum stehen unten im Hinweistext als Links (keine eigenen Kacheln).
 
 ### Meine Hunde
 Hund wechseln (Kennzeichnung "dein Hund" / "mit dir geteilt"), neuen Hund hinzufügen.
 
 ### Gemeinsam verwalten
-Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen", "Mit vorhandenem Konto anmelden" und "Später". Mit Konto: Personen sehen, per E-Mail einladen, entfernen. Nur die Besitzerperson lädt ein und entfernt.
+Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen", "Mit vorhandenem Konto anmelden" und "Später". Mit Konto: je Hund die Personen und offenen Einladungen sehen, entfernen bzw. zurückziehen. Einladen per E-Mail; bei mehreren eigenen Hunden wählt man, welche die Person mitverwalten darf. Die App verschickt **keine** Einladungs-E-Mail: Nach dem Einladen gibt es "Nachricht an die Person schicken" (Teilen-Menü mit fertigem Text). Nur die Besitzerperson lädt ein und entfernt.
 
 ### Passwortfelder
 Jedes Passwortfeld hat einen Augen-Knopf zum Anzeigen/Verbergen.
 
 ### Mein Konto
-Ohne Konto: Hinweis, dass die Daten nur auf dem Handy liegen, "Konto erstellen" und "Alle Daten löschen" mit Rückfrage. Mit Konto: Name, E-Mail, "Abmelden", "Konto löschen" mit Rückfrage.
+Ohne Konto: Hinweis, dass die Daten nur auf dem Handy liegen, "Konto erstellen" und "Alle Daten löschen" mit Rückfrage. Mit Konto: Name, E-Mail, "Abmelden", "Konto löschen" mit Rückfrage. Kein sichtbarer "Abgleich"-Bereich; der Abgleich läuft im Hintergrund.
 
 In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 
