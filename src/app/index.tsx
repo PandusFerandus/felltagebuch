@@ -19,8 +19,6 @@ import { colors, fonts, radius } from '@/theme';
 
 const TILES = [
   { id: 'calendar', name: 'Kalender', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5' },
-  { id: 'trend', name: 'Verlauf', icon: 'M4 18l5-6 4 3 7-9' },
-  { id: 'export', name: 'Monatsexport', icon: 'M12 3v12M7 10l5 5 5-5M5 20h14' },
 ] as const;
 
 export default function HomeScreen() {
@@ -210,15 +208,14 @@ export default function HomeScreen() {
             <Pressable
               key={t.id}
               accessibilityRole="button"
-              onPress={() => {
-                const monat = day <= today ? day.slice(0, 7) : today.slice(0, 7);
-                if (t.id === 'calendar') go({ pathname: '/kalender', params: { tag: day } });
-                else if (t.id === 'trend') go({ pathname: '/verlauf', params: { monat } });
-                else go({ pathname: '/export', params: { monat } });
-              }}
+              accessibilityHint="Dort findest du auch Verlauf und Export"
+              onPress={() => go({ pathname: '/kalender', params: { tag: day } })}
               style={({ pressed }) => [styles.tile, pressed && ui.pressed]}>
               <LineIcon d={t.icon} />
-              <Text style={styles.tileText}>{t.name}</Text>
+              <View>
+                <Text style={styles.tileText}>{t.name}</Text>
+                <Text style={styles.tileHint}>mit Verlauf und Export</Text>
+              </View>
             </Pressable>
           ))}
         </View>
@@ -381,13 +378,20 @@ const styles = StyleSheet.create({
   },
   tile: {
     flex: 1,
-    minHeight: 100,
+    flexDirection: 'row',
+    minHeight: 72,
     borderRadius: radius.card,
     backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 2,
+    gap: 12,
+    paddingHorizontal: 12,
+  },
+  tileHint: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
   tileText: {
     fontFamily: fonts.extraBold,

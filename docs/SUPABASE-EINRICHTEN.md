@@ -105,3 +105,11 @@ Damit Erinnerungen auch mit anderen geteilt und auf mehreren Geräten abgegliche
 2. Supabase → links **SQL Editor** → **+** (neue Abfrage) → einfügen → **Run**.
 3. Es sollte „Success. No rows returned“ erscheinen.
 
+
+## Teil H – Update: „Passwort vergessen“ erkennt unbekannte E-Mail-Adressen (einmalig)
+
+Damit die App bei „Passwort vergessen“ sagen kann, dass es zu einer E-Mail-Adresse noch kein Konto gibt, braucht die Datenbank eine kleine Prüf-Funktion. Sie verrät nur „gibt es“ oder „gibt es nicht“ – keine Namen oder anderen Daten. Ohne dieses Update funktioniert „Passwort vergessen“ wie bisher, nur ohne diesen Hinweis.
+
+1. Öffne auf GitHub die Datei `supabase/migrations/20261213000000_email_pruefen.sql` und kopiere den ganzen Inhalt („Copy raw file“).
+2. Supabase → links **SQL Editor** → **+** (neue Abfrage) → einfügen → **Run**.
+3. Es sollte „Success. No rows returned“ erscheinen.

@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   availableMonths, defaultDayForMonth, entriesInMonth, itemStats, monthGrid, monthName, shiftMonth,
-  shortMonthName, weightPoints,
+  shortMonthName, weightPoints, lastMonthsRange, parseRangeMonths, entriesInRange, rangeDayCount, dayIndexInRange,
 } from '../month-logic';
 import type { DayEntry, SelectedItem } from '../types';
 
@@ -80,5 +80,37 @@ describe('Verlauf', () => {
       { date: '2026-11-13', kg: 24.8 },
       { date: '2026-11-20', kg: 24.7 },
     ]);
+  });
+});
+
+describe('Zeiträume', () => {
+  it('rechnet rückwärts ab heute', () => {
+    expect(lastMonthsRange('2026-12-13', 1)).toEqual({ from: '2026-11-14', to: '2026-12-13' });
+    expect(lastMonthsRange('2026-12-13', 3)).toEqual({ from: '2026-09-14', to: '2026-12-13' });
+    expect(lastMonthsRange('2026-12-13', 12)).toEqual({ from: '2025-12-14', to: '2026-12-13' });
+  });
+
+  it('kürzere Monate am Monatsende', () => {
+    expect(lastMonthsRange('2026-03-31', 1)).toEqual({ from: '2026-03-01', to: '2026-03-31' });
+    expect(lastMonthsRange('2026-05-31', 3)).toEqual({ from: '2026-03-01', to: '2026-05-31' });
+  });
+
+  it('liest den Zeitraum aus dem Link', () => {
+    expect(parseRangeMonths('6')).toBe(6);
+    expect(parseRangeMonths('5')).toBe(1);
+    expect(parseRangeMonths(undefined)).toBe(1);
+  });
+
+  it('Einträge im Zeitraum, nie nach heute', () => {
+    const all = {
+      '2026-10-27': e('2026-10-27', [juck]),
+      '2026-10-28': e('2026-10-28', [juck]),
+      '2026-11-27': e('2026-11-27', [pfote]),
+      '2026-11-28': e('2026-11-28', [impf]),
+    };
+    const range = lastMonthsRange(today, 1);
+    expect(entriesInRange(all, range, today).map((x) => x.date)).toEqual(['2026-10-28', '2026-11-27']);
+    expect(rangeDayCount(range)).toBe(31);
+    expect(dayIndexInRange(range, '2026-11-27')).toBe(30);
   });
 });

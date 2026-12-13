@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { emptyDetails } from '../dog-details';
-import { escapeHtml, monthReportHtml, periodLabel, profileFacts, profileHtml } from '../pdf-html';
+import { escapeHtml, monthReportHtml, periodLabel, profileFacts, profileHtml, rangeLabel, rangeReportHtml } from '../pdf-html';
 import type { DayEntry, Dog } from '../types';
 
 const today = '2026-11-27';
@@ -38,6 +38,16 @@ describe('PDF-Inhalte', () => {
     expect(html).toContain('1 Tag mit Einträgen');
     expect(html).toContain('table-header-group');
     expect(html).toContain('kein Ersatz für eine tierärztliche Untersuchung');
+  });
+
+  it('Export eines Zeitraums über den Jahreswechsel', () => {
+    const range = { from: '2025-11-28', to: '2026-11-27' };
+    expect(rangeLabel(range)).toBe('28.11.2025–27.11.2026');
+    expect(rangeLabel({ from: '2026-08-28', to: '2026-11-27' })).toBe('28.8.–27.11.2026');
+    const html = rangeReportHtml({ dog, months: 12, range, today, entries: [entry('2025-12-02', { weightKg: 24 })] });
+    expect(html).toContain('Felltagebuch · Übersicht · Letzte 12 Monate');
+    expect(html).toContain('Zeitraum: 28.11.2025–27.11.2026');
+    expect(html).toContain('<td class="date">02.12.2025</td>');
   });
 
   it('leerer Monat', () => {
