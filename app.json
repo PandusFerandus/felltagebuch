@@ -75,7 +75,6 @@
       ]
     ],
     "experiments": {
-      "baseUrl": "/felltagebuch",
       "typedRoutes": true,
       "reactCompiler": true
     },

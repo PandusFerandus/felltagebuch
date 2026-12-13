@@ -50,7 +50,7 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "build:web": "expo export --platform web && node scripts/rechtliches-html.mjs",
+    "build:web": "WEB_BASE_URL=/felltagebuch expo export --platform web && node scripts/rechtliches-html.mjs",
     "lint": "expo lint",
     "test:db": "jest --config jest.db.config.js"
   },
