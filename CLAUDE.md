@@ -130,6 +130,7 @@ In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 - Beim Erstellen eines Kontos die lokalen eigenen Hunde samt Einträgen und eigenen Punkten übernehmen. Nichts lokal löschen, bevor die Übertragung bestätigt ist.
 - Ohne Internet weiter eintragen können; bei Konflikten am selben Tag gewinnt die neuere Änderung, und das wird angezeigt.
 - "Konto löschen" in der App löscht die Daten auch auf dem Server. Vorher mit mir klären, was mit geteilten Hunden passiert, wenn die Besitzerperson ihr Konto löscht.
+- Gegen das Pausieren im kostenlosen Tarif schickt `.github/workflows/server-wachhalten.yml` alle 6 Stunden ein Lebenszeichen (Funktion `lebenszeichen_senden`).
 - Gäste ohne Konto senden keine Daten an den Server.
 
 **Entschieden (Etappe 2):**
