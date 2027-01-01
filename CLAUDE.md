@@ -45,7 +45,7 @@ Anmelden, Registrieren, Passwort vergessen, darunter **"Ohne Konto starten"** mi
 
 ### Startseite
 - Oben: Monat und Jahr, rechts Einstellungen.
-- Kalenderleiste zum seitlichen Scrollen mit farbigen Punkten je Kategorie. Mindestens 12 Monate zurück und 6 Monate voraus; ältere Einträge bleiben erreichbar. Beim Öffnen steht heute in der Mitte.
+- Kalenderleiste zum seitlichen Scrollen mit farbigen Punkten je Kategorie. Mindestens 12 Monate zurück und 6 Monate voraus; ältere Einträge bleiben erreichbar. Beim Öffnen steht heute in der Mitte. Die Tage um heute werden immer gezeichnet, unabhängig von Scroll-Meldungen (keine FlatList, sonst kann die Leiste auf dem iPhone leer bleiben).
 - Rundes Profilbild (Tippen öffnet das Hundeprofil), Hundename mit Pfeil zum Hundewechsel, Rasse und Alter, bei geteilten Hunden "Gemeinsam mit …".
 - Status und Einträge des gewählten Tages.
 - Drei Kacheln nebeneinander: "Kalender", "Gewicht & Symptome" (Verlauf) und "Als PDF teilen" (Export).

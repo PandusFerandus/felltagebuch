@@ -1,5 +1,5 @@
-import { memo, useCallback, useMemo, useRef } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { BellIcon } from '@/components/icons';
 import { categoriesOf } from '@/data/catalog';
@@ -11,6 +11,9 @@ const DAY_WIDTH = 48;
 const GAP = 6;
 const STEP = DAY_WIDTH + GAP;
 const SIDE = 16;
+/** So viele Tage vor und nach heute sind sofort da; der Rest folgt kurz danach in Schritten. */
+const FIRST_DAYS = 21;
+const MORE_DAYS = 60;
 
 type Props = {
   today: DateKey;
@@ -22,59 +25,82 @@ type Props = {
   onSelect(day: DateKey): void;
 };
 
-/** Seitlich scrollbare Kalenderleiste. Beim Öffnen steht heute in der Mitte. */
+/**
+ * Seitlich scrollbare Kalenderleiste. Beim Öffnen steht heute in der Mitte.
+ *
+ * Bewusst keine FlatList: Die zeichnet nur Tage, die sie laut Scroll-Meldung für sichtbar hält.
+ * Ging die Meldung nach dem Sprung zu heute auf dem iPhone verloren, blieb die Leiste leer.
+ * Hier werden die Tage um heute immer gezeichnet, unabhängig von Scroll-Meldungen.
+ */
 export function DayStrip({ today, selected, entries, species, reminderDays, onSelect }: Props) {
-  const listRef = useRef<FlatList<DateKey>>(null);
-  const centered = useRef(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const width = useRef(0);
+  const contentReady = useRef(false);
+  const [radius, setRadius] = useState(FIRST_DAYS);
 
-  const extraData = useMemo(() => ({ selected, entries, reminderDays }), [selected, entries, reminderDays]);
   const entryDates = useMemo(() => Object.keys(entries), [entries]);
   const days = useMemo(() => {
     const { from, to } = stripRange(today, entryDates);
     return daysBetween(from, to);
   }, [today, entryDates]);
+  const todayIndex = days.indexOf(today);
 
-  const onLayout = useCallback(
-    (e: LayoutChangeEvent) => {
-      if (centered.current) return;
-      const width = e.nativeEvent.layout.width;
-      const index = days.indexOf(today);
-      if (width <= 0 || index < 0) return;
-      centered.current = true;
-      const offset = Math.max(0, SIDE + index * STEP + DAY_WIDTH / 2 - width / 2);
-      // Kurz warten, bis die Liste bereit ist, dann ohne Animation hinspringen.
-      requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset, animated: false }));
-    },
-    [days, today],
-  );
+  const first = Math.max(0, todayIndex - radius);
+  const last = Math.min(days.length - 1, todayIndex + radius);
+  const complete = first === 0 && last === days.length - 1;
+
+  useEffect(() => {
+    if (complete) return;
+    const timer = setTimeout(() => setRadius((r) => r + MORE_DAYS), 80);
+    return () => clearTimeout(timer);
+  }, [complete, radius]);
+
+  const center = useCallback(() => {
+    if (width.current <= 0 || !contentReady.current) return;
+    const x = Math.max(0, SIDE + todayIndex * STEP + DAY_WIDTH / 2 - width.current / 2);
+    scrollRef.current?.scrollTo({ x, animated: false });
+  }, [todayIndex]);
+
+  // Auch neu ausrichten, wenn sich der Anfang der Leiste oder das heutige Datum verschiebt.
+  useEffect(() => {
+    const frame = requestAnimationFrame(center);
+    return () => cancelAnimationFrame(frame);
+  }, [center, today]);
 
   return (
-    <FlatList
-      ref={listRef}
+    <ScrollView
+      ref={scrollRef}
       horizontal
-      data={days}
-      keyExtractor={(d) => d}
       accessibilityLabel="Kalenderleiste, seitlich scrollen"
       showsHorizontalScrollIndicator={false}
-      onLayout={onLayout}
+      onLayout={(e: LayoutChangeEvent) => {
+        const isFirst = width.current <= 0;
+        width.current = e.nativeEvent.layout.width;
+        if (isFirst) center();
+      }}
+      onContentSizeChange={(w) => {
+        if (contentReady.current || w <= 0) return;
+        contentReady.current = true;
+        center();
+      }}
       style={styles.list}
-      contentContainerStyle={styles.content}
-      getItemLayout={(_, index) => ({ length: STEP, offset: SIDE - GAP / 2 + index * STEP, index })}
-      initialNumToRender={14}
-      windowSize={7}
-      extraData={extraData}
-      renderItem={({ item }) => (
+      contentContainerStyle={styles.content}>
+      {/* Platzhalter halten die Gesamtbreite gleich, solange noch nicht alle Tage gezeichnet sind */}
+      <View style={{ width: first * STEP }} />
+      {days.slice(first, last + 1).map((day) => (
         <StripDay
-          day={item}
+          key={day}
+          day={day}
           today={today}
-          selected={item === selected}
-          entry={entries[item]}
+          selected={day === selected}
+          entry={entries[day]}
           species={species}
-          bell={!!reminderDays?.has(item)}
+          bell={!!reminderDays?.has(day)}
           onSelect={onSelect}
         />
-      )}
-    />
+      ))}
+      <View style={{ width: (days.length - 1 - last) * STEP }} />
+    </ScrollView>
   );
 }
 
@@ -116,6 +142,7 @@ const StripDay = memo(function StripDay({ day, today, selected, entry, species, 
 const styles = StyleSheet.create({
   list: {
     flexGrow: 0,
+    flexShrink: 0,
   },
   content: {
     paddingHorizontal: SIDE - GAP / 2,
