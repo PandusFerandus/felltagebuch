@@ -83,6 +83,7 @@ Für den gewählten Zeitraum eine Tabelle als PDF: Hundename, Rasse und Alter, Z
 - Felder in dieser Reihenfolge: Hundename, Geburtstag (Alter wird berechnet), Geschlecht (Rüde/Hündin zum Antippen, dazu "Kastriert"), Rasse, Chip-Nummer; bis zu zwei Halter*innen (Name, Geburtsdatum, Wohnhaft in, Telefon), gegendert mit Sternchen; Fütterung: "Welches Futter?", "Futtermenge pro Tag", Anzahl Portionen, eine Uhrzeit je Portion oder "Uhrzeit egal"; Gesundheit: zuerst "Bekannte Krankheiten oder Allergien?", dann "Nimmt Medikamente?", jeweils Ja / Nein / Nicht bekannt – nur bei "Ja" klappen die Felder auf (Krankheiten: ein Textfeld; Medikamente: Welche, Dosierung, Häufigkeit); Haustierarzt (Praxis, Adresse, Telefon); Notfallkontakt über "Notfallkontakt hinzufügen" (Name, Adresse, Telefon), mit "Notfallkontakt entfernen" wieder löschbar; Sonstiges: Wichtige weitere Infos.
 - Diese weiteren Angaben liegen im Hund unter `details` (siehe `src/data/dog-details.ts`), auf dem Server in der Spalte `dogs.details`.
 - Profilbild: nach dem Aufnehmen/Auswählen und über "Ausschnitt ändern" eigenes Zuschneide-Fenster (verschieben, zoomen), funktioniert auch im Web.
+- Der Balken "Profil speichern" erscheint nur bei ungespeicherten Änderungen; Bestätigungen verschwinden beim Scrollen oder nach wenigen Sekunden. "Als PDF teilen" ist ein kleiner Knopf unter dem Profilbild.
 - "Als PDF teilen": Vorschau, dann ein Knopf "PDF teilen", der das Teilen-Menü des Handys öffnet (dort WhatsApp oder E-Mail wählen). Im Web: Drucken bzw. als PDF speichern.
 
 ### Erinnerungen

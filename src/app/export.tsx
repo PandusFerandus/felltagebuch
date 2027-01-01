@@ -108,9 +108,9 @@ const styles = StyleSheet.create({
   th: { backgroundColor: colors.surfaceLight, borderBottomWidth: 0, borderRadius: 8 },
   cell: { fontFamily: fonts.medium, fontSize: 12, color: colors.text, paddingVertical: 6, paddingHorizontal: 4 },
   head: { fontFamily: fonts.extraBold },
-  cDate: { width: '17%' },
-  cItems: { width: '39%' },
-  cKg: { width: '12%' },
-  cNote: { width: '32%' },
+  cDate: { width: '23%' },
+  cItems: { width: '35%' },
+  cKg: { width: '13%' },
+  cNote: { width: '29%' },
   footer: { gap: 8, paddingTop: 10, paddingHorizontal: 16, paddingBottom: 24 },
 });
