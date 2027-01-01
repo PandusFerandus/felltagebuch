@@ -123,4 +123,4 @@ Konto löschen: Einstellungen → Mein Konto → Konto löschen.
 
 - **Apple:** mindestens 1, besser 3–5 Bilder im Hochformat für das 6,9"- oder 6,5"-iPhone (z. B. 1320 × 2868 oder 1284 × 2778 Pixel).
 - **Google:** mindestens 2 Handy-Bilder, dazu eine **Vorstellungsgrafik** mit 1024 × 500 Pixeln und das **App-Symbol** mit 512 × 512 Pixeln (liegt als `assets/images/icon.png` vor, einfach verkleinern lassen).
-- Gute Motive: Startseite mit Kalenderleiste, „Tag eintragen“, Verlauf, Monatsübersicht-PDF, Hundeprofil.
+- Gute Motive: Startseite mit Kalenderleiste, „Tag eintragen“, „Gewicht & Symptome“, Monatsübersicht-PDF, Hundeprofil.
