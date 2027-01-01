@@ -48,7 +48,7 @@ Anmelden, Registrieren, Passwort vergessen, darunter **"Ohne Konto starten"** mi
 - Kalenderleiste zum seitlichen Scrollen mit farbigen Punkten je Kategorie. Mindestens 12 Monate zurück und 6 Monate voraus; ältere Einträge bleiben erreichbar. Beim Öffnen steht heute in der Mitte.
 - Rundes Profilbild (Tippen öffnet das Hundeprofil), Hundename mit Pfeil zum Hundewechsel, Rasse und Alter, bei geteilten Hunden "Gemeinsam mit …".
 - Status und Einträge des gewählten Tages.
-- Drei Kacheln: Kalender, Verlauf, Monatsexport.
+- Eine Kachel "Kalender"; Verlauf und Export erreicht man über den Kalender (nicht von der Startseite).
 - Hauptknopf: "Heutigen Tag eingeben" bzw. "bearbeiten"; für künftige Tage "Termin eintragen"; für vergangene Tage "<Datum> eingeben/bearbeiten".
 
 ### Tag eintragen
@@ -67,17 +67,20 @@ Anmelden, Registrieren, Passwort vergessen, darunter **"Ohne Konto starten"** mi
 - Ein leer gespeicherter Eintrag wird gelöscht.
 
 ### Kalender
-Monatsansicht (Montag zuerst) mit Punkten, Legende, Details zum gewählten Tag, Knopf zum Eintragen.
+Monatsansicht (Montag zuerst) mit Punkten, Legende, Details zum gewählten Tag, Knopf zum Eintragen. Darunter zwei Knöpfe: "Verlauf" und "Export".
+
+### Zeitraum (Verlauf und Export)
+Oben wählbar: "Letzter Monat", "Letzte 3 Monate", "Letzte 6 Monate", "Letzte 12 Monate" – jeweils rückwärts ab heute (z. B. am 13.12. "Letzter Monat" = 14.11.–13.12.). Logik: `src/data/month-logic.ts` (`lastMonthsRange`).
 
 ### Verlauf
-Je Monat: Gewichtskurve mit Anfangs- und Endwert, darunter "An wie vielen Tagen?" als Balken, häufigstes zuerst. Nur Tage bis heute. Keine Bewertungen oder Diagnosen.
+Für den gewählten Zeitraum: Gewichtskurve mit Anfangs- und Endwert, darunter "An wie vielen Tagen?" als Balken, häufigstes zuerst. Nur Tage bis heute. Keine Bewertungen oder Diagnosen.
 
-### Monatsexport
-Je Monat eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungsdatum; Spalten Datum, Ereignisse und Symptome, kg, Notiz. Nur Tage mit Einträgen bis heute. Lange Tabellen sauber auf mehrere Seiten umbrechen.
+### Export
+Für den gewählten Zeitraum eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungsdatum; Spalten Datum, Ereignisse und Symptome, kg, Notiz (über einen Jahreswechsel mit Jahreszahl). Nur Tage mit Einträgen bis heute. Lange Tabellen sauber auf mehrere Seiten umbrechen.
 
 ### Hundeprofil
 - Profilbild über einen runden Foto-Knopf mit Auswahl "Foto aufnehmen", "Aus Mediathek wählen", "Foto entfernen", "Abbrechen". Kein Datei-Auswahlfeld sichtbar.
-- Felder in dieser Reihenfolge: Hundename, Geburtstag (Alter wird berechnet), Geschlecht (Rüde/Hündin zum Antippen, dazu "Kastriert"), Rasse, Chip-Nummer; bis zu zwei Halter*innen (Name, Geburtsdatum, Wohnhaft in, Telefon), gegendert mit Sternchen; Fütterung: "Welches Futter?", "Futtermenge pro Tag", Anzahl Portionen, eine Uhrzeit je Portion oder "Uhrzeit egal"; Gesundheit: zuerst "Bekannte Krankheiten oder Allergien?", dann "Nimmt Medikamente?", jeweils Ja / Nein / Nicht bekannt – nur bei "Ja" klappen die Felder auf (Krankheiten: ein Textfeld; Medikamente: Welche, Dosierung, Häufigkeit); Haustierarzt (Praxis, Adresse, Telefon); "Notfallkontakt" zum Aufklappen (Name, Adresse, Telefon); Sonstiges: Wichtige weitere Infos.
+- Felder in dieser Reihenfolge: Hundename, Geburtstag (Alter wird berechnet), Geschlecht (Rüde/Hündin zum Antippen, dazu "Kastriert"), Rasse, Chip-Nummer; bis zu zwei Halter*innen (Name, Geburtsdatum, Wohnhaft in, Telefon), gegendert mit Sternchen; Fütterung: "Welches Futter?", "Futtermenge pro Tag", Anzahl Portionen, eine Uhrzeit je Portion oder "Uhrzeit egal"; Gesundheit: zuerst "Bekannte Krankheiten oder Allergien?", dann "Nimmt Medikamente?", jeweils Ja / Nein / Nicht bekannt – nur bei "Ja" klappen die Felder auf (Krankheiten: ein Textfeld; Medikamente: Welche, Dosierung, Häufigkeit); Haustierarzt (Praxis, Adresse, Telefon); Notfallkontakt über "Notfallkontakt hinzufügen" (Name, Adresse, Telefon), mit "Notfallkontakt entfernen" wieder löschbar; Sonstiges: Wichtige weitere Infos.
 - Diese weiteren Angaben liegen im Hund unter `details` (siehe `src/data/dog-details.ts`), auf dem Server in der Spalte `dogs.details`.
 - Profilbild: nach dem Aufnehmen/Auswählen und über "Ausschnitt ändern" eigenes Zuschneide-Fenster (verschieben, zoomen), funktioniert auch im Web.
 - "Als PDF teilen": Vorschau, dann ein Knopf "PDF teilen", der das Teilen-Menü des Handys öffnet (dort WhatsApp oder E-Mail wählen). Im Web: Drucken bzw. als PDF speichern.
@@ -93,19 +96,19 @@ Je Monat eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungs
 - Daten: `src/data/reminders.ts`, Server-Tabelle `reminders` (gelöschte bleiben als Vermerk), Abgleich wie bei den Einträgen.
 
 ### Einstellungen
-Hundeprofil, Erinnerungen, Benachrichtigungen, Gemeinsam verwalten, Meine Hunde, Mein Konto.
+Hundeprofil, Erinnerungen, Benachrichtigungen, Gemeinsam verwalten, Meine Hunde, Mein Konto. Datenschutz und Impressum stehen unten im Hinweistext als Links (keine eigenen Kacheln).
 
 ### Meine Hunde
 Hund wechseln (Kennzeichnung "dein Hund" / "mit dir geteilt"), neuen Hund hinzufügen.
 
 ### Gemeinsam verwalten
-Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen", "Mit vorhandenem Konto anmelden" und "Später". Mit Konto: Personen sehen, per E-Mail einladen, entfernen. Nur die Besitzerperson lädt ein und entfernt.
+Ohne Konto: Hinweis "Dafür brauchst du ein Konto" mit "Konto erstellen", "Mit vorhandenem Konto anmelden" und "Später". Mit Konto: je Hund die Personen und offenen Einladungen sehen, entfernen bzw. zurückziehen. Einladen per E-Mail; bei mehreren eigenen Hunden wählt man, welche die Person mitverwalten darf. Die App verschickt **keine** Einladungs-E-Mail: Nach dem Einladen gibt es "Nachricht an die Person schicken" (Teilen-Menü mit fertigem Text). Nur die Besitzerperson lädt ein und entfernt.
 
 ### Passwortfelder
 Jedes Passwortfeld hat einen Augen-Knopf zum Anzeigen/Verbergen.
 
 ### Mein Konto
-Ohne Konto: Hinweis, dass die Daten nur auf dem Handy liegen, "Konto erstellen" und "Alle Daten löschen" mit Rückfrage. Mit Konto: Name, E-Mail, "Abmelden", "Konto löschen" mit Rückfrage.
+Ohne Konto: Hinweis, dass die Daten nur auf dem Handy liegen, "Konto erstellen" und "Alle Daten löschen" mit Rückfrage. Mit Konto: Name, E-Mail, "Abmelden", "Konto löschen" mit Rückfrage. Kein sichtbarer "Abgleich"-Bereich; der Abgleich läuft im Hintergrund.
 
 In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 
@@ -134,6 +137,7 @@ In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 - E-Mails (Bestätigung, Passwort vergessen) laufen über einen eigenen kostenlosen SMTP-Dienst (Brevo). Die App nutzt einen Code aus der E-Mail statt eines Links. Einrichtung: `docs/SUPABASE-EINRICHTEN.md`.
 - Mitverwaltende dürfen eintragen und das Hundeprofil ändern; nur die Besitzerperson lädt ein und entfernt.
 - Meldet man sich mit einem bestehenden Konto an und es gibt Daten ohne Konto auf dem Gerät, fragt die App, ob sie übernommen werden sollen. Beim Erstellen eines Kontos werden sie automatisch übernommen.
+- Registrieren mit schon vorhandener E-Mail: Hinweis mit "Passwort vergessen?" und "Stattdessen anmelden". "Passwort vergessen" mit unbekannter E-Mail: Hinweis, dass es kein Konto gibt, mit "Neues Konto erstellen" (Datenbank-Funktion `email_registered`, verrät nur ja/nein).
 - Datenbank-Schema und Zugriffsregeln: `supabase/migrations/`, Tests dazu: `supabase/tests/` (`npm run test:db`, braucht PostgreSQL).
 
 ## 8. Etappen

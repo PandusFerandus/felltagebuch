@@ -63,7 +63,7 @@ Du kannst mit Teil B (Android-Test) schon anfangen, während Apple und Google no
    Nach ca. 15–60 Minuten gibt es einen Link bzw. QR-Code. Öffne ihn auf deinem **Android-Handy** und installiere die App (Android fragt evtl., ob du Apps aus dieser Quelle erlauben willst).
 5. Den Codespace kannst du danach schließen. Unter github.com/codespaces kannst du ihn löschen, damit kein Kontingent verbraucht wird.
 
-**Was du auf dem Android-Handy testen solltest:** App öffnen, Hund anlegen, Profilbild per Kamera **und** aus der Galerie, Tag eintragen, Kalender, Verlauf, Monatsexport (PDF teilen per WhatsApp/E-Mail), Konto erstellen (Code-E-Mail kommt an?), Hund mit einer zweiten Person teilen, Abmelden, Konto löschen, Datenschutz und Impressum in den Einstellungen.
+**Was du auf dem Android-Handy testen solltest:** App öffnen, Hund anlegen, Profilbild per Kamera **und** aus der Galerie, Tag eintragen, Kalender mit Verlauf und Export (Zeitraum wählen, PDF teilen per WhatsApp/E-Mail), Konto erstellen (Code-E-Mail kommt an?), Hund mit einer zweiten Person teilen, Abmelden, Konto löschen, Datenschutz und Impressum in den Einstellungen.
 
 ---
 

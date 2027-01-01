@@ -2,7 +2,7 @@ import { itemLines } from './catalog';
 import { ageLabel, endOfMonth, formatGermanDate, fromDateKey } from './dates';
 import { feedingSummary, normalizeDetails, sexSummary, STATUS_LABELS } from './dog-details';
 import { formatWeight } from './entry-logic';
-import { monthName, monthOf, type MonthKey } from './month-logic';
+import { monthName, monthOf, RANGE_LABELS, type DateRange, type MonthKey, type RangeMonths } from './month-logic';
 import type { DateKey, DayEntry, Dog } from './types';
 
 /** Schützt Texte, damit Eingaben wie "<" das PDF nicht kaputt machen. */
@@ -32,6 +32,17 @@ export function periodLabel(month: MonthKey, today: DateKey): string {
   return `${shortDate(`${month}-01`)}–${shortDate(end)}${end.slice(0, 4)}`;
 }
 
+/** Zeitraum mit vollem Datum: "14.11.2025–13.12.2026" bzw. "14.11.–13.12.2026" im selben Jahr. */
+export function rangeLabel(range: DateRange): string {
+  const sameYear = range.from.slice(0, 4) === range.to.slice(0, 4);
+  return `${sameYear ? shortDate(range.from) : formatGermanDate(range.from)}–${formatGermanDate(range.to)}`;
+}
+
+/** Datum in der Tabelle; geht der Zeitraum über einen Jahreswechsel, mit Jahr. */
+export function tableDate(key: DateKey, withYear: boolean): string {
+  return withYear ? formatGermanDate(key) : shortDate(key);
+}
+
 /** Hinweis unter der Monatsübersicht. */
 export const NO_VET_NOTE = 'Eigene Aufzeichnungen aus der App Felltagebuch – keine Diagnose, kein Ersatz für eine tierärztliche Untersuchung.';
 
@@ -48,11 +59,36 @@ const BASE_CSS = `
 /** HTML für den Monatsexport: Tabelle mit Datum, Ereignissen/Symptomen, kg und Notiz. */
 export function monthReportHtml(opts: { dog: Dog; month: MonthKey; entries: DayEntry[]; today: DateKey }): string {
   const { dog, month, entries, today } = opts;
+  return reportHtml({
+    dog, entries, today,
+    heading: 'Monatsübersicht',
+    title: `${dog.name} – ${monthName(month)}`,
+    period: periodLabel(month, today),
+    withYear: false,
+  });
+}
+
+/** HTML für den Export eines Zeitraums ("Letzte 3 Monate" usw.). */
+export function rangeReportHtml(opts: { dog: Dog; months: RangeMonths; range: DateRange; entries: DayEntry[]; today: DateKey }): string {
+  const { dog, months, range, entries, today } = opts;
+  return reportHtml({
+    dog, entries, today,
+    heading: `Übersicht · ${RANGE_LABELS[months]}`,
+    title: `${dog.name} – ${RANGE_LABELS[months]}`,
+    period: rangeLabel(range),
+    withYear: range.from.slice(0, 4) !== range.to.slice(0, 4),
+  });
+}
+
+function reportHtml(opts: {
+  dog: Dog; entries: DayEntry[]; today: DateKey; heading: string; title: string; period: string; withYear: boolean;
+}): string {
+  const { dog, entries, today, heading, title, period, withYear } = opts;
   const rows = entries
     .map((e) => {
       const lines = itemLines(dog.species, e.items);
       return `<tr>
-        <td class="date">${shortDate(e.date)}</td>
+        <td class="date">${tableDate(e.date, withYear)}</td>
         <td>${lines.length ? lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('') : '–'}</td>
         <td class="kg">${e.weightKg != null ? formatWeight(e.weightKg) : '–'}</td>
         <td>${e.note ? multiline(e.note) : '–'}</td>
@@ -60,23 +96,23 @@ export function monthReportHtml(opts: { dog: Dog; month: MonthKey; entries: DayE
     })
     .join('');
   const line = dogLine(dog, today);
-  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${escapeHtml(`${dog.name} – ${monthName(month)}`)}</title>
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>${BASE_CSS}
   table { width: 100%; border-collapse: collapse; margin-top: 12pt; font-size: 10pt; }
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; break-inside: avoid; }
   th { text-align: left; background: #DAEBDC; padding: 6pt; font-weight: 800; }
   td { padding: 6pt; border-bottom: 1px solid #B5CCB9; vertical-align: top; overflow-wrap: anywhere; }
-  .date { white-space: nowrap; width: 12%; }
+  .date { white-space: nowrap; width: ${withYear ? 15 : 12}%; }
   .kg { white-space: nowrap; width: 9%; }
   th.items { width: 45%; }
   .count { margin-top: 10pt; }
   .note { margin-top: 14pt; font-size: 9pt; }
 </style></head><body>
-  <div class="brand">Felltagebuch · Monatsübersicht</div>
+  <div class="brand">Felltagebuch · ${escapeHtml(heading)}</div>
   <h1>${escapeHtml(dog.name)}</h1>
   ${line ? `<div class="meta muted">${escapeHtml(line)}</div>` : ''}
-  <div class="meta muted">Zeitraum: ${periodLabel(month, today)} · erstellt am ${formatGermanDate(today)}</div>
+  <div class="meta muted">Zeitraum: ${period} · erstellt am ${formatGermanDate(today)}</div>
   ${
     entries.length
       ? `<table><thead><tr><th>Datum</th><th class="items">Ereignisse und Symptome</th><th>kg</th><th>Notiz</th></tr></thead><tbody>${rows}</tbody></table>

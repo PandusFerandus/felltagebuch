@@ -19,6 +19,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [emailExists, setEmailExists] = useState(false);
   // Aus "Konto erstellen" heraus (schon ohne Konto unterwegs): mit Zurück-Knopf
   const fromGuest = mode === 'guest';
 
@@ -27,13 +28,17 @@ export default function LoginScreen() {
 
   async function submit() {
     setMsg(null);
+    setEmailExists(false);
     if (registering && !name.trim()) return setMsg('Bitte gib deinen Namen ein.');
     if (!isValidEmail(email)) return setMsg('Bitte gib eine gültige E-Mail-Adresse ein.');
     if (password.length < 8) return setMsg('Das Passwort braucht mindestens 8 Zeichen.');
     setBusy(true);
     const res = registering ? await signUp(name, email, password) : await signIn(email, password);
     setBusy(false);
-    if ('error' in res) return setMsg(res.error);
+    if ('error' in res) {
+      setEmailExists(!!res.emailExists);
+      return setMsg(res.error);
+    }
     if ('needsCode' in res) {
       router.push({ pathname: '/code', params: { email: email.trim().toLowerCase(), art: 'signup' } });
       return;
@@ -93,12 +98,29 @@ export default function LoginScreen() {
                 onSubmitEditing={submit}
               />
               {msg != null && <StatusMessage>{msg}</StatusMessage>}
+              {emailExists && (
+                <>
+                  <SecondaryButton
+                    label="Passwort vergessen?"
+                    onPress={() => router.push({ pathname: '/passwort-vergessen', params: { email: email.trim().toLowerCase() } })}
+                  />
+                  <SecondaryButton
+                    label="Stattdessen anmelden"
+                    onPress={() => {
+                      setRegistering(false);
+                      setEmailExists(false);
+                      setMsg(null);
+                    }}
+                  />
+                </>
+              )}
               <PrimaryButton label={registering ? 'Registrieren' : 'Anmelden'} onPress={submit} disabled={busy} />
               <SecondaryButton
                 label={registering ? 'Ich habe schon ein Konto' : 'Neues Konto erstellen'}
                 onPress={() => {
                   setRegistering(!registering);
                   setMsg(null);
+                  setEmailExists(false);
                 }}
               />
               {registering && (

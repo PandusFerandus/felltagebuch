@@ -1,5 +1,5 @@
 import { catalogFor } from './catalog';
-import { daysBetween, endOfMonth, MONTH_NAMES, startOfMonth, stripRange, fromDateKey } from './dates';
+import { addDays, daysBetween, endOfMonth, MONTH_NAMES, startOfMonth, stripRange, fromDateKey, toDateKey } from './dates';
 import type { CategoryId, DateKey, DayEntry, Species } from './types';
 
 /** Monat als JJJJ-MM */
@@ -78,4 +78,53 @@ export type WeightPoint = { date: DateKey; kg: number };
 
 export function weightPoints(monthEntries: DayEntry[]): WeightPoint[] {
   return monthEntries.filter((e) => e.weightKg != null).map((e) => ({ date: e.date, kg: e.weightKg as number }));
+}
+
+/** Wählbare Zeiträume für Verlauf und Export (in Monaten, jeweils bis heute). */
+export const RANGE_MONTHS = [1, 3, 6, 12] as const;
+export type RangeMonths = (typeof RANGE_MONTHS)[number];
+
+export const RANGE_LABELS: Record<RangeMonths, string> = {
+  1: 'Letzter Monat',
+  3: 'Letzte 3 Monate',
+  6: 'Letzte 6 Monate',
+  12: 'Letzte 12 Monate',
+};
+
+export type DateRange = { from: DateKey; to: DateKey };
+
+/** Liest einen Zeitraum aus einem Link-Parameter; unbekannte Werte ergeben "Letzter Monat". */
+export function parseRangeMonths(value: unknown): RangeMonths {
+  const n = Number(value);
+  return (RANGE_MONTHS as readonly number[]).includes(n) ? (n as RangeMonths) : 1;
+}
+
+/**
+ * Die letzten `months` Monate bis einschließlich heute.
+ * Beispiel: heute 13.12.2026, 1 Monat → 14.11.2026–13.12.2026.
+ * Gibt es den Tag im Startmonat nicht (z. B. 31.), zählt der letzte Tag dieses Monats.
+ */
+export function lastMonthsRange(today: DateKey, months: number): DateRange {
+  const [y, m, d] = today.split('-').map(Number);
+  const lastDay = new Date(y, m - 1 - months + 1, 0, 12).getDate();
+  const start = toDateKey(new Date(y, m - 1 - months, Math.min(d, lastDay), 12));
+  return { from: addDays(start, 1), to: today };
+}
+
+/** Einträge im Zeitraum (nie nach heute), nach Datum sortiert. */
+export function entriesInRange(entries: Record<DateKey, DayEntry>, range: DateRange, today: DateKey): DayEntry[] {
+  const to = range.to < today ? range.to : today;
+  return Object.values(entries)
+    .filter((e) => e.date >= range.from && e.date <= to)
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** Anzahl Tage im Zeitraum (einschließlich Anfang und Ende). */
+export function rangeDayCount(range: DateRange): number {
+  return Math.round((fromDateKey(range.to).getTime() - fromDateKey(range.from).getTime()) / 86400000) + 1;
+}
+
+/** Position eines Tages im Zeitraum, 0 = erster Tag. */
+export function dayIndexInRange(range: DateRange, day: DateKey): number {
+  return Math.round((fromDateKey(day).getTime() - fromDateKey(range.from).getTime()) / 86400000);
 }

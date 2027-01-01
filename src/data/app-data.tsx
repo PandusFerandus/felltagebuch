@@ -22,7 +22,10 @@ import type { CategoryId, CustomItem, DateKey, DayEntry, Dog, SelectedItem } fro
 
 export type Mode = 'unset' | 'guest' | 'account';
 export type Account = { id: string; email: string; name: string };
-export type AuthResult = { ok: true } | { needsCode: true } | { error: string };
+export type AuthResult =
+  | { ok: true }
+  | { needsCode: true }
+  | { error: string; emailExists?: boolean; unknownEmail?: boolean };
 export type SyncInfo = { syncing: boolean; pending: number; lastSyncAt: string | null; offline: boolean };
 
 type AppData = {
@@ -543,7 +546,10 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
       if (err) return { error: authMessage(err) };
       // Supabase meldet bei schon vorhandener Adresse (aus Datenschutzgründen) keinen Fehler, aber ohne Identitäten.
       if (data.user && data.user.identities && data.user.identities.length === 0) {
-        return { error: 'Für diese E-Mail-Adresse gibt es schon ein Konto. Bitte melde dich an.' };
+        return {
+          error: 'Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich an – oder lass dir einen Code schicken, falls du dein Passwort vergessen hast.',
+          emailExists: true,
+        };
       }
       if (!data.session || !data.user) return { needsCode: true };
       await enterAccount(fromUser(data.user), { newAccount: true, askAboutGuestData: true });
@@ -570,7 +576,17 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
   }, []);
 
   const requestPasswordReset = useCallback<AppData['requestPasswordReset']>(async (email) => {
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    const clean = email.trim().toLowerCase();
+    // Gibt es zu der Adresse gar kein Konto, sagen wir das (statt eines Codes, der nie ankommt).
+    // Fehlt die Prüf-Funktion in der Datenbank noch, geht es wie bisher weiter.
+    const { data: registered, error: checkErr } = await supabase.rpc('email_registered', { p_email: clean });
+    if (!checkErr && registered === false) {
+      return {
+        error: 'Zu dieser E-Mail-Adresse gibt es noch kein Konto. Prüf bitte die Schreibweise oder erstelle ein neues Konto.',
+        unknownEmail: true,
+      };
+    }
+    const { error: err } = await supabase.auth.resetPasswordForEmail(clean);
     return err ? { error: authMessage(err) } : { needsCode: true };
   }, []);
 

@@ -2,24 +2,25 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
-import { fromDateKey, longDate } from '@/data/dates';
+import { longDate } from '@/data/dates';
 import { formatWeight } from '@/data/entry-logic';
-import type { WeightPoint } from '@/data/month-logic';
+import { dayIndexInRange, rangeDayCount, type DateRange, type WeightPoint } from '@/data/month-logic';
 import type { DateKey } from '@/data/types';
 import { colors } from '@/theme';
 
 const HEIGHT = 110;
 const PAD = 8;
 
-/** Gewichtskurve eines Monats. Waagrecht nach Tag im Monat, senkrecht nach Gewicht. */
-export function WeightChart({ points, daysInMonth, today }: { points: WeightPoint[]; daysInMonth: number; today: DateKey }) {
+/** Gewichtskurve eines Zeitraums. Waagrecht nach Tag im Zeitraum, senkrecht nach Gewicht. */
+export function WeightChart({ points, range, today }: { points: WeightPoint[]; range: DateRange; today: DateKey }) {
+  const totalDays = rangeDayCount(range);
   const [width, setWidth] = useState(0);
   const kgs = points.map((p) => p.kg);
   const lo = Math.min(...kgs) - 0.2;
   const hi = Math.max(...kgs) + 0.2;
   const xy = points.map((p) => {
-    const day = fromDateKey(p.date).getDate();
-    const x = PAD + ((day - 1) / Math.max(1, daysInMonth - 1)) * (width - 2 * PAD);
+    const day = dayIndexInRange(range, p.date);
+    const x = PAD + (day / Math.max(1, totalDays - 1)) * (width - 2 * PAD);
     const y = PAD + (1 - (p.kg - lo) / (hi - lo)) * (HEIGHT - 2 * PAD);
     return { x, y };
   });

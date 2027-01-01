@@ -1,42 +1,40 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MonthNav } from '@/components/month-nav';
+import { RangePicker } from '@/components/range-picker';
 import { ScreenHeader } from '@/components/ui';
 import { WeightChart } from '@/components/weight-chart';
 import { useAppData } from '@/data/app-data';
 import { formatWeight } from '@/data/entry-logic';
-import { availableMonths, entriesInMonth, itemStats, monthGrid, monthOf, weightPoints, type MonthKey } from '@/data/month-logic';
+import { entriesInRange, itemStats, lastMonthsRange, parseRangeMonths, weightPoints, type RangeMonths } from '@/data/month-logic';
 import { useToday } from '@/data/use-today';
 import { colors, fonts, radius } from '@/theme';
 
 export default function TrendScreen() {
-  const { monat } = useLocalSearchParams<{ monat?: string }>();
+  const { zeitraum } = useLocalSearchParams<{ zeitraum?: string }>();
   const { loading, activeDog, entries } = useAppData();
   const today = useToday();
-  const months = useMemo(() => availableMonths(today, Object.keys(entries), { untilToday: true }), [today, entries]);
-  const [month, setMonth] = useState<MonthKey>(() =>
-    typeof monat === 'string' && months.includes(monat) ? monat : monthOf(today),
-  );
+  const [months, setMonths] = useState<RangeMonths>(() => parseRangeMonths(zeitraum));
 
   if (loading) return null;
   if (!activeDog) return <Redirect href="/" />;
 
-  const monthEntries = entriesInMonth(entries, month, today);
-  const stats = itemStats(activeDog.species, monthEntries);
-  const weights = weightPoints(monthEntries);
+  const range = lastMonthsRange(today, months);
+  const rangeEntries = entriesInRange(entries, range, today);
+  const stats = itemStats(activeDog.species, rangeEntries);
+  const weights = weightPoints(rangeEntries);
   const max = stats[0]?.days ?? 1;
   const kg = (n: number) => `${formatWeight(n)} kg`;
   const summary =
     weights.length === 0 ? 'kein Wert' : weights.length === 1 ? kg(weights[0].kg) : `${kg(weights[0].kg)} → ${kg(weights[weights.length - 1].kg)}`;
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/kalender'));
 
   return (
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title="Verlauf" onBack={goBack} />
-      <MonthNav months={months} month={month} onChange={setMonth} />
+      <RangePicker value={months} onChange={setMonths} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <View style={styles.headRow}>
@@ -47,14 +45,14 @@ export default function TrendScreen() {
               {summary}
             </Text>
           </View>
-          {weights.length > 1 && <WeightChart points={weights} daysInMonth={monthGrid(month).days.length} today={today} />}
+          {weights.length > 1 && <WeightChart points={weights} range={range} today={today} />}
         </View>
 
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.cardTitle}>
             An wie vielen Tagen?
           </Text>
-          {stats.length === 0 && <Text style={styles.empty}>Noch keine Einträge in diesem Monat.</Text>}
+          {stats.length === 0 && <Text style={styles.empty}>Keine Einträge in diesem Zeitraum.</Text>}
           {stats.map((s) => (
             <View key={`${s.category}:${s.label}`} style={styles.stat} accessible accessibilityLabel={`${s.label}: ${s.days} ${s.days === 1 ? 'Tag' : 'Tage'}`}>
               <View style={styles.statRow}>

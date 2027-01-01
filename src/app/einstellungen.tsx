@@ -15,8 +15,6 @@ export default function SettingsScreen() {
     { href: '/gemeinsam', name: 'Gemeinsam verwalten', text: account ? 'Personen einladen' : 'Dafür brauchst du ein Konto' },
     { href: '/hunde', name: 'Meine Hunde', text: 'Hund wechseln oder hinzufügen' },
     { href: '/konto', name: 'Mein Konto', text: account ? 'Abmelden oder Konto löschen' : 'Du nutzt die App ohne Konto' },
-    { href: '/datenschutz', name: 'Datenschutz', text: 'Was mit deinen Daten passiert' },
-    { href: '/impressum', name: 'Impressum', text: 'Wer hinter Felltagebuch steht' },
   ];
   return (
     <SafeAreaView style={styles.screen}>
@@ -33,7 +31,18 @@ export default function SettingsScreen() {
             <Text style={styles.text}>{m.text}</Text>
           </Pressable>
         ))}
-        <Text style={styles.note}>Felltagebuch hilft dir, Beobachtungen festzuhalten. Die App stellt keine Diagnosen und ersetzt keinen Tierarzt.</Text>
+        <Text style={styles.note}>
+          Felltagebuch hilft dir, Beobachtungen festzuhalten. Die App stellt keine Diagnosen und ersetzt keinen Tierarzt. Was mit deinen Daten
+          passiert, steht in der{' '}
+          <Text accessibilityRole="link" onPress={() => router.push('/datenschutz')} style={styles.link}>
+            Datenschutzerklärung
+          </Text>
+          . Wer hinter Felltagebuch steht, findest du im{' '}
+          <Text accessibilityRole="link" onPress={() => router.push('/impressum')} style={styles.link}>
+            Impressum
+          </Text>
+          .
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -46,5 +55,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   name: { fontFamily: fonts.extraBold, fontSize: 17, color: colors.text },
   text: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted },
-  note: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted, textAlign: 'center', marginTop: 8, paddingHorizontal: 8 },
+  note: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 21, color: colors.textMuted, textAlign: 'center', marginTop: 8, paddingHorizontal: 8 },
+  link: { fontFamily: fonts.extraBold, color: colors.primary, textDecorationLine: 'underline' },
 });

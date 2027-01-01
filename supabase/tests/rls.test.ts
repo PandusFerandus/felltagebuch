@@ -40,6 +40,7 @@ d('Zugriffsregeln', () => {
     await db.query(sql('migrations/20261128000000_etappe2.sql'));
     await db.query(sql('migrations/20261129000000_hundeprofil.sql'));
     await db.query(sql('migrations/20261204000000_erinnerungen.sql'));
+    await db.query(sql('migrations/20261213000000_email_pruefen.sql'));
   });
 
   afterAll(async () => {
@@ -286,5 +287,11 @@ d('Zugriffsregeln', () => {
     await as(B, 'select public.delete_my_account()');
     expect(await as(A, 'select id, owner_id from public.dogs')).toEqual([{ id: DOG, owner_id: A }]);
     expect(await as(A, 'select * from public.dog_members')).toEqual([]);
+  });
+
+  it('Passwort vergessen: verrät nur, ob es die E-Mail-Adresse gibt', async () => {
+    expect(await as(null, `select public.email_registered($1) as r`, [' Anna@Beispiel.de '])).toEqual([{ r: true }]);
+    expect(await as(null, `select public.email_registered($1) as r`, ['niemand@beispiel.de'])).toEqual([{ r: false }]);
+    await expect(as(null, 'select email from auth.users')).rejects.toThrow();
   });
 });
