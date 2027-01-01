@@ -18,7 +18,7 @@ Alle Texte kannst du so übernehmen oder anpassen. Die Zeichenbegrenzungen der S
 - **Kurzbeschreibung (Google, max. 80):** Tagebuch für deinen Hund: Symptome, Futter, Medikamente, Gewicht & Erinnerungen
 - **Schlüsselwörter (Apple, max. 100, mit Komma, ohne Leerzeichen):**
   `hund,tagebuch,symptome,gewicht,tierarzt,allergie,juckreiz,fell,haut,durchfall,impfung,welpe,ohren`
-- **Werbetext (Apple, max. 170):** Halte fest, wie es deinem Hund geht: Juckreiz, Verdauung, Gelenke, Gewicht und Termine – mit wenigen Fingertipps. Ideal für den nächsten Tierarztbesuch.
+- **Werbetext (Apple, max. 170):** Alle Infos zu deinem Hund an einem Ort: Symptome, Futter, Medikamente, Tierarzt und Notfallkontakt. Als PDF geteilt, wenn etwas ist oder dein Hund in Betreuung geht.
 
 ## Beschreibung (Apple und Google, max. 4000)
 
@@ -59,9 +59,10 @@ KALENDER UND VERLAUF
 • Gewicht & Symptome für 1, 3, 6 oder 12 Monate: Gewichtskurve und an wie vielen Tagen ein Symptom aufgetreten ist
 • Termine für künftige Tage eintragen
 
-FÜR DEN TIERARZT UND DEN HUNDESITTER
+ALLE INFOS AN EINEM ORT – FÜR NOTFALL UND BETREUUNG
+Im Hundeprofil stehen Futter und Fütterungszeiten, Medikamente, Krankheiten und Allergien, Chipnummer, Haustierarzt und Notfallkontakt zusammen. Ist mal etwas oder geht dein Hund in Betreuung, gibst du alles mit wenigen Fingertipps weiter.
 • Übersicht als PDF-Tabelle mit allen Einträgen – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail
-• Hundeprofil als PDF teilen, z. B. mit Tierarzt, Hundesitter oder Hundepension
+• Hundeprofil als PDF teilen, z. B. mit Tierarztpraxis, Hundesitter*in, Hundepension oder Familie
 
 MEHRERE HUNDE UND GEMEINSAM VERWALTEN
 • Mehrere Hunde in einer App
