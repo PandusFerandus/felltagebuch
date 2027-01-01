@@ -56,11 +56,11 @@ ERINNERUNGEN FÜR IMPFUNG, WURMKUR & CO.
 
 KALENDER UND VERLAUF
 • Kalenderleiste und Monatskalender mit farbigen Punkten je Kategorie
-• Verlauf je Monat: Gewichtskurve und an wie vielen Tagen ein Symptom aufgetreten ist
+• Gewicht & Symptome für 1, 3, 6 oder 12 Monate: Gewichtskurve und an wie vielen Tagen ein Symptom aufgetreten ist
 • Termine für künftige Tage eintragen
 
 FÜR DEN TIERARZT UND DEN HUNDESITTER
-• Monatsübersicht als PDF-Tabelle mit allen Einträgen – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail
+• Übersicht als PDF-Tabelle mit allen Einträgen – zum Ausdrucken oder Teilen per WhatsApp oder E-Mail
 • Hundeprofil als PDF teilen, z. B. mit Tierarzt, Hundesitter oder Hundepension
 
 MEHRERE HUNDE UND GEMEINSAM VERWALTEN
@@ -91,9 +91,12 @@ Frage „Sammelst du Daten?“ → **Ja** (nur bei Nutzung mit Konto, Apple zäh
 | --- | --- | --- | --- |
 | Kontaktinformationen → **Name** | App-Funktionalität | Ja | Nein |
 | Kontaktinformationen → **E-Mail-Adresse** | App-Funktionalität | Ja | Nein |
+| Kontaktinformationen → **Telefonnummer** (Halter*innen, Notfallkontakt) | App-Funktionalität | Ja | Nein |
+| Kontaktinformationen → **Physische Adresse** (Halter*innen, Notfallkontakt) | App-Funktionalität | Ja | Nein |
 | Nutzerinhalte → **Fotos oder Videos** (Profilbild des Hundes) | App-Funktionalität | Ja | Nein |
 | Nutzerinhalte → **Andere Nutzerinhalte** (Tageseinträge, Notizen, Hundeprofil) | App-Funktionalität | Ja | Nein |
 | Kennungen → **Nutzer-ID** | App-Funktionalität | Ja | Nein |
+| Sonstige Daten → **Andere Datentypen** (Geburtsdatum der Halter*innen) | App-Funktionalität | Ja | Nein |
 
 Alles andere (Standort, Gesundheit, Finanzen, Kontakte, Browserverlauf, Nutzungsdaten, Diagnose, Kaufverlauf …): **nicht erhoben**.
 
@@ -105,7 +108,7 @@ Alles andere (Standort, Gesundheit, Finanzen, Kontakte, Browserverlauf, Nutzungs
 - Konten: Nutzer können ein Konto erstellen (mit E-Mail und Passwort); Kontoerstellung ist **optional**.
 
 Erhobene Daten (jeweils: **erhoben ja, geteilt nein, optional ja, Zweck: App-Funktionen und Kontoverwaltung**):
-- Personenbezogene Daten → **Name**, **E-Mail-Adresse**, **Nutzer-IDs**
+- Personenbezogene Daten → **Name**, **E-Mail-Adresse**, **Nutzer-IDs**, **Adresse**, **Telefonnummer**, **Sonstige Informationen** (Geburtsdatum der Halter*innen)
 - Fotos und Videos → **Fotos**
 - App-Aktivitäten → **Sonstige von Nutzern erstellte Inhalte**
 
@@ -123,4 +126,4 @@ Konto löschen: Einstellungen → Mein Konto → Konto löschen.
 
 - **Apple:** mindestens 1, besser 3–5 Bilder im Hochformat für das 6,9"- oder 6,5"-iPhone (z. B. 1320 × 2868 oder 1284 × 2778 Pixel).
 - **Google:** mindestens 2 Handy-Bilder, dazu eine **Vorstellungsgrafik** mit 1024 × 500 Pixeln und das **App-Symbol** mit 512 × 512 Pixeln (liegt als `assets/images/icon.png` vor, einfach verkleinern lassen).
-- Gute Motive: Startseite mit Kalenderleiste, „Tag eintragen“, „Gewicht & Symptome“, Monatsübersicht-PDF, Hundeprofil.
+- Gute Motive: Startseite mit Kalenderleiste, „Tag eintragen“, „Gewicht & Symptome“, PDF-Übersicht, Hundeprofil.

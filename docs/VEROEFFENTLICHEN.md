@@ -44,9 +44,9 @@ Du kannst mit Teil B (Android-Test) schon anfangen, während Apple und Google no
 2. Tippe ins Terminal (jeweils Enter):
    ```
    npm ci
-   npx eas-cli@latest login
+   npx eas-cli@latest login --no-browser
    ```
-   Melde dich mit deinem Expo-Konto an.
+   Melde dich mit deinem Expo-Konto an. (Ohne `--no-browser` öffnet sich eine Webseite, die im Codespace mit „Server nicht gefunden“ endet. Hast du bei Expo kein Passwort, nimm `login --device`.)
 3. Projekt mit Expo verbinden:
    ```
    npx eas-cli@latest init
@@ -113,4 +113,4 @@ Neue private Entwicklerkonten müssen die App erst **14 Tage lang mit mindestens
 
 ## Später: Updates
 
-Für jede neue Version: Änderungen zusammenführen, dann im Codespace die Build- und Submit-Befehle aus Teil C bzw. D wiederholen. Die Versionsnummer zählt Expo automatisch hoch.
+Für jede neue Version: Änderungen zusammenführen, dann im Codespace zuerst `git pull && npm ci` eingeben und die Build- und Submit-Befehle aus Teil C bzw. D wiederholen. Die Versionsnummer zählt Expo automatisch hoch.
