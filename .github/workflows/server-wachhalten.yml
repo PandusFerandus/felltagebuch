@@ -1,0 +1,29 @@
+# Schickt alle 6 Stunden ein Lebenszeichen an Supabase, damit das kostenlose
+# Projekt nicht wegen Inaktivität pausiert. Schlägt es fehl, meldet GitHub das per E-Mail.
+name: Server wachhalten
+
+on:
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # nur für den letzten Schritt
+
+jobs:
+  lebenszeichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lebenszeichen senden
+        run: ./scripts/server-wachhalten.sh
+      # GitHub schaltet Zeitpläne in öffentlichen Repositories nach 60 Tagen ohne
+      # Änderungen ab. Erneutes Einschalten soll diese Frist neu starten.
+      - name: Zeitplan eingeschaltet lassen
+        if: always()
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/server-wachhalten.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

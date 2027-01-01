@@ -84,8 +84,19 @@ Hinweis: E-Mails, die über Brevo im Namen einer Gmail-/Googlemail-Adresse versc
 
 ## Gut zu wissen
 
-- **Pausiert:** Ohne Nutzung pausiert Supabase das kostenlose Projekt nach etwa einer Woche. Dann im Dashboard das Projekt öffnen und **Restore/Resume** klicken. Die App funktioniert in der Zeit weiter, gleicht aber nicht ab.
+- **Pausiert:** Ohne Nutzung pausiert Supabase das kostenlose Projekt nach etwa einer Woche. Dann im Dashboard das Projekt öffnen und **Restore/Resume** klicken. Die App funktioniert in der Zeit weiter, gleicht aber nicht ab. Damit das möglichst nicht passiert, gibt es „Server wachhalten“ (siehe unten).
 - **Keine automatischen Sicherungen** im kostenlosen Tarif.
+
+## Server wachhalten (einmalig einrichten)
+
+GitHub schickt alle 6 Stunden automatisch ein Lebenszeichen an die Datenbank, damit Supabase sie nicht pausiert. Gespeichert wird dabei nur der Zeitpunkt. Das kostet nichts.
+
+1. Falls das Projekt gerade pausiert ist: im Supabase-Dashboard öffnen und **Restore/Resume** klicken.
+2. Öffne auf GitHub die Datei `supabase/migrations/20270101000000_lebenszeichen.sql` und kopiere den ganzen Inhalt („Copy raw file“).
+3. Supabase → links **SQL Editor** → **+** (neue Abfrage) → einfügen → **Run**. Es sollte „Success. No rows returned“ erscheinen.
+4. Ausprobieren: GitHub → **Actions** → links **Server wachhalten** → **Run workflow**. Nach kurzer Zeit sollte ein grüner Haken erscheinen.
+
+Schlägt ein Lebenszeichen fehl, zeigt GitHub unter **Actions** ein rotes Kreuz und schickt normalerweise eine E-Mail. Kündigt GitHub an, den Zeitplan wegen Inaktivität abzuschalten, dort auf **Enable workflow** klicken. Eine Garantie gegen das Pausieren gibt Supabase im kostenlosen Tarif nicht.
 
 ## Teil F – Update: erweitertes Hundeprofil (einmalig)
 
