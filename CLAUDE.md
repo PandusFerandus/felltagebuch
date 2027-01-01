@@ -125,6 +125,7 @@ In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 
 - Supabase, kostenloser Tarif, Region **Frankfurt**. Grenzen vorher aktuell prüfen und mir nennen (Speicher, Pausieren bei wenig Nutzung, Sicherungen, E-Mail-Versand für Bestätigung und Passwort).
 - Anmeldung mit E-Mail und Passwort.
+- Man bleibt angemeldet, bis man sich selbst abmeldet oder der Server die Anmeldung ablehnt – auch ohne Internet (`savedAccount` in `src/lib/supabase.ts`).
 - Zugriffsregeln (Row Level Security) für jede Tabelle: Jede Person sieht nur eigene und mit ihr geteilte Hunde. Mit Tests belegen.
 - Einladung: wird an die E-Mail-Adresse geknüpft und erscheint, sobald sich die Person damit anmeldet und annimmt.
 - Beim Erstellen eines Kontos die lokalen eigenen Hunde samt Einträgen und eigenen Punkten übernehmen. Nichts lokal löschen, bevor die Übertragung bestätigt ist.
