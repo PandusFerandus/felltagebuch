@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -37,6 +37,14 @@ export default function HomeScreen() {
     return reminderDays(reminders, from, to);
   }, [today, entries, reminders]);
   const due = useMemo(() => dueReminders(reminders, today), [reminders, today]);
+  const selectDay = useCallback(
+    (d: DateKey) => {
+      setPicked(d === today ? null : d);
+      setMsg(null);
+      setFlash(null);
+    },
+    [today, setFlash],
+  );
 
   if (loading) {
     return (
@@ -110,11 +118,7 @@ export default function HomeScreen() {
         entries={entries}
         species={activeDog.species}
         reminderDays={bells}
-        onSelect={(d) => {
-          setPicked(d === today ? null : d);
-          setMsg(null);
-          setFlash(null);
-        }}
+        onSelect={selectDay}
       />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.main}>
