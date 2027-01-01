@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { accountsEnabled } from '@/config';
 import { calendarSupported, deleteCalendarEvent, saveCalendarEvent } from '@/lib/device-calendar';
 import { notificationsSupported, replaceScheduledNotifications } from '@/lib/notifications';
-import { supabase } from '@/lib/supabase';
+import { savedAccount, supabase } from '@/lib/supabase';
 
 import { authMessage, isEmailNotConfirmed } from './auth-messages';
 import { toDateKey } from './dates';
@@ -234,6 +234,15 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     [store, reloadLocal, runSync],
   );
 
+  /** Anmeldung ist nicht mehr gültig: zurück zur Anmeldeseite, die Daten bleiben auf dem Gerät. */
+  const leaveExpiredAccount = useCallback(async () => {
+    if (!accountRef.current) return;
+    accountRef.current = null;
+    setAccount(null);
+    setMode('unset');
+    await store.setMode(undefined);
+  }, [store]);
+
   // Start: gespeicherte Daten und Anmeldung laden
   useEffect(() => {
     let cancelled = false;
@@ -243,14 +252,12 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
         setDeviceOptionsState(await store.getDeviceOptions());
         await reloadLocal();
         const localDogs = await store.listDogs();
-        const { data } = accountsEnabled ? await supabase.auth.getSession() : { data: { session: null } };
-        const user = data.session?.user;
+        const saved = accountsEnabled ? await savedAccount() : null;
         if (cancelled) return;
-        if (user) {
-          await enterAccount(
-            { id: user.id, email: user.email ?? '', name: (user.user_metadata?.display_name as string) ?? '' },
-            { newAccount: false, askAboutGuestData: true },
-          );
+        if (saved) {
+          await enterAccount(saved, { newAccount: false, askAboutGuestData: true });
+          // Falls der Server die Anmeldung genau währenddessen abgelehnt hat
+          if (!(await savedAccount())) await leaveExpiredAccount();
         } else if (settings.mode === 'guest' || (settings.mode !== 'account' && localDogs.length > 0)) {
           setMode('guest');
           if (settings.mode !== 'guest') await store.setMode('guest');
@@ -266,7 +273,7 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
     return () => {
       cancelled = true;
     };
-  }, [store, reloadLocal, enterAccount]);
+  }, [store, reloadLocal, enterAccount, leaveExpiredAccount]);
 
   // Regelmäßig abgleichen, solange die App offen ist, und beim Zurückkehren in die App
   useEffect(() => {
@@ -285,17 +292,10 @@ export function AppDataProvider({ children, store = deviceStore }: { children: R
   useEffect(() => {
     if (!accountsEnabled) return;
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT' && accountRef.current) {
-        void (async () => {
-          setAccount(null);
-          accountRef.current = null;
-          setMode('unset');
-          await store.setMode(undefined);
-        })();
-      }
+      if (event === 'SIGNED_OUT') void leaveExpiredAccount();
     });
     return () => data.subscription.unsubscribe();
-  }, [store]);
+  }, [leaveExpiredAccount]);
 
   const selectDog = useCallback(
     async (id: string) => {
