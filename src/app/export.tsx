@@ -12,7 +12,7 @@ import { formatWeight } from '@/data/entry-logic';
 import { entriesInRange, lastMonthsRange, parseRangeMonths, RANGE_LABELS, type RangeMonths } from '@/data/month-logic';
 import { dogLine, rangeLabel, rangeReportHtml, tableDate } from '@/data/pdf-html';
 import { useToday } from '@/data/use-today';
-import { sharePdf } from '@/lib/share-pdf';
+import { SHARE_PDF_LABEL, sharePdf } from '@/lib/share-pdf';
 import { colors, fonts } from '@/theme';
 
 export default function ExportScreen() {
@@ -45,7 +45,7 @@ export default function ExportScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScreenHeader title="Export" onBack={() => (router.canGoBack() ? router.back() : router.replace('/kalender'))} />
+      <ScreenHeader title="Als PDF teilen" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <RangePicker
         value={months}
         onChange={(m) => {
@@ -89,7 +89,7 @@ export default function ExportScreen() {
       </ScrollView>
       <View style={styles.footer}>
         {msg != null && <StatusMessage>{msg}</StatusMessage>}
-        <PrimaryButton label="Als PDF exportieren" onPress={exportPdf} disabled={busy} />
+        <PrimaryButton label={SHARE_PDF_LABEL} onPress={exportPdf} disabled={busy} />
       </View>
     </SafeAreaView>
   );

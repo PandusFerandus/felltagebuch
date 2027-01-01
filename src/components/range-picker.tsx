@@ -9,6 +9,7 @@ export function RangePicker({ value, onChange }: { value: RangeMonths; onChange(
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
       contentContainerStyle={styles.row}
       accessibilityRole="radiogroup"
       accessibilityLabel="Zeitraum">
@@ -30,6 +31,7 @@ export function RangePicker({ value, onChange }: { value: RangeMonths; onChange(
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 0, flexShrink: 0 },
   row: { gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
   chip: {
     minHeight: 44,

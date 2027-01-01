@@ -48,7 +48,7 @@ Anmelden, Registrieren, Passwort vergessen, darunter **"Ohne Konto starten"** mi
 - Kalenderleiste zum seitlichen Scrollen mit farbigen Punkten je Kategorie. Mindestens 12 Monate zurück und 6 Monate voraus; ältere Einträge bleiben erreichbar. Beim Öffnen steht heute in der Mitte.
 - Rundes Profilbild (Tippen öffnet das Hundeprofil), Hundename mit Pfeil zum Hundewechsel, Rasse und Alter, bei geteilten Hunden "Gemeinsam mit …".
 - Status und Einträge des gewählten Tages.
-- Eine Kachel "Kalender"; Verlauf und Export erreicht man über den Kalender (nicht von der Startseite).
+- Drei Kacheln nebeneinander: "Kalender", "Gewicht & Symptome" (Verlauf) und "Als PDF teilen" (Export).
 - Hauptknopf: "Heutigen Tag eingeben" bzw. "bearbeiten"; für künftige Tage "Termin eintragen"; für vergangene Tage "<Datum> eingeben/bearbeiten".
 
 ### Tag eintragen
@@ -67,15 +67,15 @@ Anmelden, Registrieren, Passwort vergessen, darunter **"Ohne Konto starten"** mi
 - Ein leer gespeicherter Eintrag wird gelöscht.
 
 ### Kalender
-Monatsansicht (Montag zuerst) mit Punkten, Legende, Details zum gewählten Tag, Knopf zum Eintragen. Darunter zwei Knöpfe: "Verlauf" und "Export".
+Monatsansicht (Montag zuerst) mit Punkten, Legende, Details zum gewählten Tag, Knopf zum Eintragen. Verlauf und Export erreicht man von der Startseite, nicht von hier.
 
 ### Zeitraum (Verlauf und Export)
 Oben wählbar: "Letzter Monat", "Letzte 3 Monate", "Letzte 6 Monate", "Letzte 12 Monate" – jeweils rückwärts ab heute (z. B. am 13.12. "Letzter Monat" = 14.11.–13.12.). Logik: `src/data/month-logic.ts` (`lastMonthsRange`).
 
-### Verlauf
+### Gewicht & Symptome (Verlauf)
 Für den gewählten Zeitraum: Gewichtskurve mit Anfangs- und Endwert, darunter "An wie vielen Tagen?" als Balken, häufigstes zuerst. Nur Tage bis heute. Keine Bewertungen oder Diagnosen.
 
-### Export
+### Als PDF teilen (Export)
 Für den gewählten Zeitraum eine Tabelle als PDF: Hundename, Rasse und Alter, Zeitraum, Erstellungsdatum; Spalten Datum, Ereignisse und Symptome, kg, Notiz (über einen Jahreswechsel mit Jahreszahl). Nur Tage mit Einträgen bis heute. Lange Tabellen sauber auf mehrere Seiten umbrechen.
 
 ### Hundeprofil

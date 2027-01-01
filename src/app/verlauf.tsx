@@ -29,11 +29,11 @@ export default function TrendScreen() {
   const kg = (n: number) => `${formatWeight(n)} kg`;
   const summary =
     weights.length === 0 ? 'kein Wert' : weights.length === 1 ? kg(weights[0].kg) : `${kg(weights[0].kg)} → ${kg(weights[weights.length - 1].kg)}`;
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/kalender'));
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScreenHeader title="Verlauf" onBack={goBack} />
+      <ScreenHeader title="Gewicht & Symptome" onBack={goBack} />
       <RangePicker value={months} onChange={setMonths} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
@@ -65,7 +65,7 @@ export default function TrendScreen() {
             </View>
           ))}
         </View>
-        <Text style={styles.note}>Der Verlauf zeigt nur, was du eingetragen hast. Er ist keine Diagnose und ersetzt keinen Tierarzt.</Text>
+        <Text style={styles.note}>Diese Seite zeigt nur, was du eingetragen hast. Sie ist keine Diagnose und ersetzt keinen Tierarzt.</Text>
       </ScrollView>
     </SafeAreaView>
   );

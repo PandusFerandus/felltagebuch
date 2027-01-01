@@ -18,7 +18,9 @@ import { useToday } from '@/data/use-today';
 import { colors, fonts, radius } from '@/theme';
 
 const TILES = [
-  { id: 'calendar', name: 'Kalender', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5' },
+  { id: 'calendar', label: 'Kalender', lines: 'Kalender', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5' },
+  { id: 'trend', label: 'Gewicht & Symptome', lines: 'Gewicht &\nSymptome', icon: 'M4 18l5-6 4 3 7-9' },
+  { id: 'pdf', label: 'Als PDF teilen', lines: 'Als PDF\nteilen', icon: 'M12 3v12M7 10l5 5 5-5M5 20h14' },
 ] as const;
 
 export default function HomeScreen() {
@@ -208,14 +210,11 @@ export default function HomeScreen() {
             <Pressable
               key={t.id}
               accessibilityRole="button"
-              accessibilityHint="Dort findest du auch Verlauf und Export"
-              onPress={() => go({ pathname: '/kalender', params: { tag: day } })}
+              accessibilityLabel={t.label}
+              onPress={() => go(t.id === 'calendar' ? { pathname: '/kalender', params: { tag: day } } : t.id === 'trend' ? '/verlauf' : '/export')}
               style={({ pressed }) => [styles.tile, pressed && ui.pressed]}>
               <LineIcon d={t.icon} />
-              <View>
-                <Text style={styles.tileText}>{t.name}</Text>
-                <Text style={styles.tileHint}>mit Verlauf und Export</Text>
-              </View>
+              <Text style={styles.tileText}>{t.lines}</Text>
             </Pressable>
           ))}
         </View>
@@ -378,20 +377,14 @@ const styles = StyleSheet.create({
   },
   tile: {
     flex: 1,
-    flexDirection: 'row',
-    minHeight: 72,
+    minHeight: 92,
     borderRadius: radius.card,
     backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 12,
-  },
-  tileHint: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    color: colors.textMuted,
-    textAlign: 'center',
+    gap: 6,
+    paddingHorizontal: 4,
+    paddingVertical: 10,
   },
   tileText: {
     fontFamily: fonts.extraBold,
