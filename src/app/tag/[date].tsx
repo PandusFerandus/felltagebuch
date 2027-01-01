@@ -109,7 +109,7 @@ function EntryForm({ dog, date, today, entry }: { dog: Dog; date: DateKey; today
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title={title} onBack={goBack} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {categories.map((c) => (
             <CategorySection
               key={c.id}

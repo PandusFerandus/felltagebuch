@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -100,6 +100,12 @@ const toForm = (dog: Dog): Form => {
   };
 };
 
+/** Kurze Bestätigungen; sie verschwinden von selbst oder beim Scrollen. */
+const SAVED = 'Profil gespeichert.';
+const PHOTO_SAVED = 'Profilbild gespeichert.';
+const PHOTO_REMOVED = 'Profilbild entfernt.';
+const CONFIRMATIONS: readonly string[] = [SAVED, PHOTO_SAVED, PHOTO_REMOVED];
+
 const hasEmergency = (f: Form) => [f.emergencyName, f.emergencyAddress, f.emergencyPhone].some((v) => v.trim());
 
 export default function ProfileScreen() {
@@ -121,6 +127,12 @@ function ProfileForm({ dog }: { dog: Dog }) {
   const [cropping, setCropping] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(() => hasEmergency(toForm(dog)));
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+
+  useEffect(() => {
+    if (msg == null || !CONFIRMATIONS.includes(msg)) return;
+    const timer = setTimeout(() => setMsg(null), 4000);
+    return () => clearTimeout(timer);
+  }, [msg]);
 
   const change = (fn: (f: Form) => Form) => {
     setForm(fn);
@@ -211,7 +223,8 @@ function ProfileForm({ dog }: { dog: Dog }) {
       });
       setForm(next);
       setSaved(next);
-      setMsg('Profil gespeichert.');
+      Keyboard.dismiss();
+      setMsg(SAVED);
       return true;
     } catch {
       setMsg('Das hat nicht geklappt. Bitte versuch es noch einmal.');
@@ -255,20 +268,26 @@ function ProfileForm({ dog }: { dog: Dog }) {
       return;
     }
     await updateDog(dog.id, { photo: res.dataUri });
-    setMsg('Profilbild gespeichert.');
+    setMsg(PHOTO_SAVED);
   }
 
   async function removePhoto() {
     setSheet(false);
     await updateDog(dog.id, { photo: '' });
-    setMsg('Profilbild entfernt.');
+    setMsg(PHOTO_REMOVED);
   }
 
   return (
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title="Hundeprofil" onBack={() => (dirty ? setConfirmLeave(true) : leave())} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScrollBeginDrag={() => {
+            if (!dirty) setMsg(null);
+          }}>
           {confirmLeave && (
             <Card>
               <Text style={styles.confirmText}>Du hast Änderungen, die noch nicht gespeichert sind.</Text>
@@ -290,6 +309,17 @@ function ProfileForm({ dog }: { dog: Dog }) {
               <CameraIcon />
             </View>
           </Pressable>
+          <SecondaryButton
+            label="Als PDF teilen"
+            style={styles.pdfButton}
+            onPress={() => {
+              if (dirty) {
+                setMsg('Bitte speichere zuerst deine Änderungen.');
+                return;
+              }
+              router.push('/profil-teilen');
+            }}
+          />
 
           <Field label="Hundename" value={form.name} onChangeText={set('name')} maxLength={40} autoCapitalize="words" />
           <Field
@@ -454,20 +484,13 @@ function ProfileForm({ dog }: { dog: Dog }) {
           <Field label="Wichtige weitere Infos" value={form.info} onChangeText={set('info')} multiline maxLength={2000} style={styles.infoInput} />
         </ScrollView>
 
-        <View style={styles.footer}>
-          {msg != null && <StatusMessage>{msg}</StatusMessage>}
-          <PrimaryButton label="Profil speichern" onPress={save} />
-          <SecondaryButton
-            label="Als PDF teilen"
-            onPress={() => {
-              if (dirty) {
-                setMsg('Bitte speichere zuerst deine Änderungen.');
-                return;
-              }
-              router.push('/profil-teilen');
-            }}
-          />
-        </View>
+        {/* Nur sichtbar, solange es etwas zu speichern oder zu melden gibt */}
+        {(dirty || msg != null) && (
+          <View style={styles.footer}>
+            {msg != null && <StatusMessage>{msg}</StatusMessage>}
+            {dirty && <PrimaryButton small label="Profil speichern" onPress={save} />}
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       <PhotoSheet
@@ -518,6 +541,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { gap: 12, paddingHorizontal: 16, paddingBottom: 20 },
   photoButton: { alignSelf: 'center', marginBottom: 4 },
+  pdfButton: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 22 },
   cameraBadge: {
     position: 'absolute',
     right: 4,
