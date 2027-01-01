@@ -127,6 +127,7 @@ In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 - Beim Erstellen eines Kontos die lokalen eigenen Hunde samt Einträgen und eigenen Punkten übernehmen. Nichts lokal löschen, bevor die Übertragung bestätigt ist.
 - Ohne Internet weiter eintragen können; bei Konflikten am selben Tag gewinnt die neuere Änderung, und das wird angezeigt.
 - "Konto löschen" in der App löscht die Daten auch auf dem Server. Vorher mit mir klären, was mit geteilten Hunden passiert, wenn die Besitzerperson ihr Konto löscht.
+- Gegen das Pausieren im kostenlosen Tarif schickt `.github/workflows/server-wachhalten.yml` alle 6 Stunden ein Lebenszeichen (Funktion `lebenszeichen_senden`).
 - Gäste ohne Konto senden keine Daten an den Server.
 
 **Entschieden (Etappe 2):**
@@ -134,7 +135,6 @@ In Etappe 1 zeigen "Konto erstellen" nur den Hinweis "Kommt bald".
 - E-Mails (Bestätigung, Passwort vergessen) laufen über einen eigenen kostenlosen SMTP-Dienst (Brevo). Die App nutzt einen Code aus der E-Mail statt eines Links. Einrichtung: `docs/SUPABASE-EINRICHTEN.md`.
 - Mitverwaltende dürfen eintragen und das Hundeprofil ändern; nur die Besitzerperson lädt ein und entfernt.
 - Meldet man sich mit einem bestehenden Konto an und es gibt Daten ohne Konto auf dem Gerät, fragt die App, ob sie übernommen werden sollen. Beim Erstellen eines Kontos werden sie automatisch übernommen.
-- Gegen das Pausieren im kostenlosen Tarif schickt `.github/workflows/server-wachhalten.yml` alle 6 Stunden ein Lebenszeichen (Funktion `lebenszeichen_senden`).
 - Datenbank-Schema und Zugriffsregeln: `supabase/migrations/`, Tests dazu: `supabase/tests/` (`npm run test:db`, braucht PostgreSQL).
 
 ## 8. Etappen
